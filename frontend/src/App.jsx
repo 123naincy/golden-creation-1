@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useAppStore } from "./context/AppContext";
 import { captureReferralFromUrl, initializeRecaptcha } from "./lib/api";
+import AnnouncementBar from "./components/AnnouncementBar";
 import { PageLoader } from "./components/Skeleton";
 
 const About = lazy(() => import("./pages/About"));
@@ -79,6 +80,7 @@ function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <AnnouncementBar />
       <Suspense fallback={<PageLoader />}>
         <RouteContainer>
           <Routes>

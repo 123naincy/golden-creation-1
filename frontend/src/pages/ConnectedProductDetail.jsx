@@ -767,7 +767,7 @@ function ConnectedProductDetail() {
                     Buy It Now
                   </button>
                 </div>
-                <div className="fixed inset-x-0 bottom-0 z-[900] border-t border-gray-200 bg-white/95 px-4 py-3 shadow-[0_-8px_20px_rgba(0,0,0,0.08)] backdrop-blur md:hidden">
+                <div className="fixed inset-x-0 bottom-[var(--announcement-offset)] z-[900] border-t border-gray-200 bg-white/95 px-4 py-3 shadow-[0_-8px_20px_rgba(0,0,0,0.08)] backdrop-blur md:hidden">
                   {stockMessage && (
                     <p className="mb-2 text-center text-xs font-semibold text-red-600">{stockMessage}</p>
                   )}
@@ -797,7 +797,6 @@ function ConnectedProductDetail() {
 
                 <div className="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-gray-100 pt-4">
                   <Benefit icon={car} title="Fast Express Delivery" text="Ships in 24 hours" />
-                  <Benefit icon={undo} title="10-Day Easy Returns" text="Hassle-free process" />
                   <Benefit icon={verify} title="Genuine Product" text="Brand-backed quality" />
                   <Benefit icon={padlock} title="Secure Checkout" text="256-bit SSL Encryption" />
                 </div>

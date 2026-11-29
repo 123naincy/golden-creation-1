@@ -402,7 +402,7 @@ function WritingEssentials() {
             />
           )}
           <aside
-            className={`fixed inset-x-0 bottom-0 z-[1000] max-h-[86vh] w-full overflow-y-auto rounded-t-3xl border-r bg-white px-4 py-5 shadow-2xl transition-transform duration-200 md:sticky md:top-[72px] md:z-auto md:block md:h-[calc(100vh-72px)] md:w-72 md:translate-y-0 md:rounded-none md:shadow-none md:px-6 md:visible md:pointer-events-auto ${
+            className={`fixed inset-x-0 bottom-[var(--announcement-offset)] z-[1000] max-h-[86vh] w-full overflow-y-auto rounded-t-3xl border-r bg-white px-4 py-5 shadow-2xl transition-transform duration-200 md:sticky md:bottom-auto md:top-[72px] md:z-auto md:block md:h-[calc(100vh-72px)] md:w-72 md:translate-y-0 md:rounded-none md:shadow-none md:px-6 md:visible md:pointer-events-auto ${
               showFilters ? "block visible translate-y-0" : "hidden pointer-events-none translate-y-full md:block md:translate-y-0"
             }`}
           >
