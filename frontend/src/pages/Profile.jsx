@@ -753,7 +753,7 @@ function EmbeddedReferralWallet({ data, loading, message, setMessage, refresh })
                 placeholder="/product/product-slug or /category/category-slug"
                 className="rounded-xl border px-3 py-2 text-sm"
               />
-              <p className="break-all rounded-xl bg-[#FBF8F2] px-3 py-2 text-xs text-gray-600">{referralLink || "Login profile is preparing your code."}</p>
+              <p className="break-all rounded-xl bg-[#93c57287] px-3 py-2 text-xs text-gray-600">{referralLink || "Login profile is preparing your code."}</p>
             </div>
           </section>
 
@@ -783,7 +783,7 @@ function EmbeddedReferralWallet({ data, loading, message, setMessage, refresh })
 
               <div className="mt-4 space-y-2">
                 {data.methods.map((method) => (
-                  <div key={method.id} className="flex items-center justify-between rounded-xl bg-[#FBF8F2] px-3 py-2 text-xs">
+                  <div key={method.id} className="flex items-center justify-between rounded-xl bg-[#93c57287] px-3 py-2 text-xs">
                     <span>
                       {method.methodType}: {method.upiId || method.accountNumber || method.bankName || "Saved"}
                     </span>
@@ -825,7 +825,7 @@ function EmbeddedReferralWallet({ data, loading, message, setMessage, refresh })
             <h3 className="font-semibold">Commission History</h3>
             <div className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[680px] text-left text-xs">
-                <thead className="bg-[#FBF8F2] text-gray-500">
+                <thead className="bg-[#93c57287] text-gray-500">
                   <tr>
                     <th className="px-3 py-3">Date</th>
                     <th className="px-3 py-3">Order</th>

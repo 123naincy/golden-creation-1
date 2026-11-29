@@ -1,0 +1,195 @@
+-- Additive payment and Porter columns.
+-- Does not update orders.amount_paid, orders.cod_due, stock, or payment history.
+-- Does not enable full COD or Porter. Both stay off until an admin configures them.
+-- quote_snapshot is added before delivery_method so a fresh orders table can take the later column.
+-- Run against production only after explicit approval.
+
+ALTER TABLE payment_settings
+  ADD COLUMN IF NOT EXISTS cod_min_amount DECIMAL(12,2) NOT NULL DEFAULT 0 AFTER stock_hold_minutes,
+  ADD COLUMN IF NOT EXISTS cod_max_amount DECIMAL(12,2) NOT NULL DEFAULT 0 AFTER cod_min_amount,
+  ADD COLUMN IF NOT EXISTS cod_pin_restricted TINYINT(1) NOT NULL DEFAULT 0 AFTER cod_max_amount,
+  ADD COLUMN IF NOT EXISTS cod_pins TEXT NULL AFTER cod_pin_restricted,
+  ADD COLUMN IF NOT EXISTS porter_enabled TINYINT(1) NOT NULL DEFAULT 0 AFTER cod_pins,
+  ADD COLUMN IF NOT EXISTS porter_pins TEXT NULL AFTER porter_enabled,
+  ADD COLUMN IF NOT EXISTS porter_collects_cod TINYINT(1) NOT NULL DEFAULT 0 AFTER porter_pins,
+  ADD COLUMN IF NOT EXISTS cod_max_distance_km DECIMAL(8,2) NOT NULL DEFAULT 40 AFTER porter_collects_cod,
+  ADD COLUMN IF NOT EXISTS partial_cod_above DECIMAL(12,2) NOT NULL DEFAULT 3000 AFTER cod_max_distance_km,
+  ADD COLUMN IF NOT EXISTS porter_max_distance_km DECIMAL(8,2) NOT NULL DEFAULT 40 AFTER partial_cod_above,
+  ADD COLUMN IF NOT EXISTS porter_requires_full_payment TINYINT(1) NOT NULL DEFAULT 1 AFTER porter_max_distance_km,
+  ADD COLUMN IF NOT EXISTS porter_customer_pays_delivery TINYINT(1) NOT NULL DEFAULT 1 AFTER porter_requires_full_payment,
+  ADD COLUMN IF NOT EXISTS eligibility_mode VARCHAR(16) NOT NULL DEFAULT 'pin' AFTER porter_customer_pays_delivery,
+  ADD COLUMN IF NOT EXISTS eligible_pins MEDIUMTEXT NULL AFTER eligibility_mode;
+
+ALTER TABLE orders
+  ADD COLUMN IF NOT EXISTS quote_snapshot LONGTEXT NULL;
+
+ALTER TABLE orders
+  ADD COLUMN IF NOT EXISTS delivery_method VARCHAR(40) NOT NULL DEFAULT 'Standard' AFTER quote_snapshot,
+  ADD COLUMN IF NOT EXISTS partial_advance_percent DECIMAL(5,2) NULL AFTER delivery_method,
+  ADD COLUMN IF NOT EXISTS porter_booking_reference VARCHAR(120) NULL AFTER partial_advance_percent,
+  ADD COLUMN IF NOT EXISTS porter_status VARCHAR(40) NULL AFTER porter_booking_reference;
+
+-- Future quotes only. Existing order amounts stay as stored.
+UPDATE payment_settings
+   SET default_partial_percent = 20
+ WHERE id = 1
+   AND default_partial_percent = 10;
+
+UPDATE payment_settings
+   SET eligible_pins = '110001
+110002
+110003
+110004
+110005
+110006
+110007
+110008
+110009
+110010
+110011
+110012
+110013
+110014
+110015
+110016
+110017
+110018
+110019
+110020
+110021
+110022
+110023
+110024
+110025
+110026
+110027
+110028
+110029
+110030
+110031
+110032
+110033
+110034
+110035
+110036
+110037
+110038
+110039
+110040
+110041
+110042
+110043
+110044
+110045
+110046
+110047
+110048
+110049
+110051
+110052
+110053
+110054
+110055
+110056
+110057
+110058
+110059
+110060
+110061
+110062
+110063
+110064
+110065
+110066
+110067
+110068
+110069
+110070
+110071
+110072
+110073
+110074
+110075
+110076
+110077
+110078
+110080
+110081
+110082
+110083
+110084
+110085
+110086
+110087
+110088
+110089
+110090
+110091
+110092
+110093
+110094
+110095
+110096
+110097
+121001
+121002
+121003
+121004
+121005
+121006
+121007
+121008
+121009
+121010
+121012
+121013
+122001
+122002
+122003
+122004
+122005
+122006
+122007
+122008
+122009
+122010
+122011
+122015
+122016
+122017
+122018
+122051
+122052
+122101
+201001
+201002
+201003
+201004
+201005
+201006
+201007
+201009
+201010
+201011
+201012
+201013
+201014
+201015
+201016
+201017
+201019
+201103
+201301
+201303
+201304
+201305
+201306
+201307
+201309
+201310
+201311
+201312
+201313
+201314'
+ WHERE id = 1
+   AND (eligible_pins IS NULL OR eligible_pins = '');

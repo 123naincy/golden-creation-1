@@ -639,7 +639,7 @@ function ConnectedProductDetail() {
                     {product.brandLogo ? (
                       <img src={product.brandLogo} alt={product.brandName || product.brand} className="h-7 w-7 object-contain" />
                     ) : (
-                      <span className="flex h-7 w-7 items-center justify-center rounded bg-[#FBF8F2]">
+                      <span className="flex h-7 w-7 items-center justify-center rounded bg-[#93c57287]">
                         {(product.brandName || product.brand).charAt(0)}
                       </span>
                     )}
@@ -658,9 +658,10 @@ function ConnectedProductDetail() {
                     percent={product.discountPercent}
                   />
                   <p className="mt-1 text-xs text-gray-500">Product discount is separate from a checkout coupon.</p>
+                  <p className="mt-1 text-xs text-gray-500">Payment options are based on the cart total at checkout, not this product alone.</p>
                 </div>
                 {hasVariants && (
-                  <div className="mb-6 space-y-5 rounded-lg border border-gray-100 bg-[#FBF8F2] p-4">
+                  <div className="mb-6 space-y-5 rounded-lg border border-gray-100 bg-[#93c57287] p-4">
                     {(product.variantOptions || []).map((option) => (
                       <div key={option.id || option.name}>
                         <div className="mb-2 flex items-center justify-between">
@@ -706,7 +707,7 @@ function ConnectedProductDetail() {
                   </div>
                 )}
                 {!hasVariants && (
-                  <div className="mb-6 rounded-lg border border-gray-100 bg-[#FBF8F2] px-4 py-3 text-sm text-gray-700">
+                  <div className="mb-6 rounded-lg border border-gray-100 bg-[#93c57287] px-4 py-3 text-sm text-gray-700">
                     {currentStock > 0 ? `${currentStock} in stock` : "Out of stock"}
                   </div>
                 )}
@@ -766,7 +767,7 @@ function ConnectedProductDetail() {
                     Buy It Now
                   </button>
                 </div>
-                <div className="fixed inset-x-0 bottom-0 z-[900] border-t border-gray-200 bg-white/95 px-4 py-3 shadow-[0_-8px_20px_rgba(0,0,0,0.08)] backdrop-blur md:hidden">
+                <div className="fixed inset-x-0 bottom-[var(--announcement-offset)] z-[900] border-t border-gray-200 bg-white/95 px-4 py-3 shadow-[0_-8px_20px_rgba(0,0,0,0.08)] backdrop-blur md:hidden">
                   {stockMessage && (
                     <p className="mb-2 text-center text-xs font-semibold text-red-600">{stockMessage}</p>
                   )}
@@ -796,7 +797,6 @@ function ConnectedProductDetail() {
 
                 <div className="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-gray-100 pt-4">
                   <Benefit icon={car} title="Fast Express Delivery" text="Ships in 24 hours" />
-                  <Benefit icon={undo} title="10-Day Easy Returns" text="Hassle-free process" />
                   <Benefit icon={verify} title="Genuine Product" text="Brand-backed quality" />
                   <Benefit icon={padlock} title="Secure Checkout" text="256-bit SSL Encryption" />
                 </div>
@@ -834,7 +834,7 @@ function ConnectedProductDetail() {
                     <div className="max-w-3xl overflow-hidden rounded-lg border border-gray-100">
                       {specificationRows.map(([label, value]) => (
                         <div key={label} className="grid grid-cols-[160px_1fr] border-b border-gray-100 last:border-b-0">
-                          <div className="bg-[#FBF8F2] px-4 py-3 text-xs font-bold uppercase tracking-wide text-gray-500">
+                          <div className="bg-[#93c57287] px-4 py-3 text-xs font-bold uppercase tracking-wide text-gray-500">
                             {label}
                           </div>
                           <div className="px-4 py-3 text-sm text-gray-700">{value}</div>

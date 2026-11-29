@@ -144,7 +144,7 @@ function BundleShopping() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FBF8F2]">
+    <div className="min-h-screen bg-[#93c57287]">
       <Navbar />
       {toast && <div className="fixed right-5 top-24 z-[1100] rounded-lg bg-black px-4 py-2 text-sm text-white">{toast}</div>}
       <main>
@@ -178,7 +178,7 @@ function BundleShopping() {
                 </div>
                 <h3 className="mt-3 text-lg font-semibold">{bundle.name}</h3>
                 <p className="mt-1 line-clamp-2 text-sm text-gray-500">{bundle.description || "A curated bundle from Golden Creation."}</p>
-                <div className="mt-3 rounded-lg bg-[#FBF8F2] p-3">
+                <div className="mt-3 rounded-lg bg-[#93c57287] p-3">
                   <p className="text-xs font-semibold uppercase text-gray-500">Inside this bundle</p>
                   <ul className="mt-2 space-y-1 text-xs text-gray-600">
                     {(bundle.items || []).slice(0, 4).map((item) => <li key={`${bundle.id}-${item.productId}`}>{item.quantity} x {item.name}</li>)}
@@ -215,7 +215,7 @@ function BundleShopping() {
                 const selected = customItems.some((item) => item.id === product.id);
                 return (
                   <button key={product.id} onClick={() => toggleCustomItem(product)} className={`rounded-lg border p-3 text-left ${selected ? "border-[#C2863F] bg-[#FFF9C9]" : "bg-white hover:border-[#C2863F]"}`}>
-                    <div className="flex h-28 items-center justify-center rounded bg-[#FBF8F2]">
+                    <div className="flex h-28 items-center justify-center rounded bg-[#93c57287]">
                       {product.imageUrl && <img src={product.imageUrl} alt="" className="h-full w-full object-contain" />}
                     </div>
                     <p className="mt-2 line-clamp-2 text-sm font-semibold">{product.name}</p>
@@ -224,7 +224,7 @@ function BundleShopping() {
                   </button>
                 );
               }) : (
-                <div className="rounded-lg border border-dashed bg-[#FBF8F2] p-6 text-center text-sm text-gray-500 sm:col-span-2 lg:col-span-3">
+                <div className="rounded-lg border border-dashed bg-[#93c57287] p-6 text-center text-sm text-gray-500 sm:col-span-2 lg:col-span-3">
                   No products available for custom bundles.
                 </div>
               )}
@@ -236,11 +236,11 @@ function BundleShopping() {
             <p className="mt-1 text-xs text-gray-500">Select up to 15 products before adding the bundle to cart.</p>
             <div className="mt-4 max-h-80 space-y-2 overflow-y-auto">
               {customItems.length ? customItems.map((item) => (
-                <div key={item.id} className="flex items-center justify-between rounded-lg bg-[#FBF8F2] p-2 text-sm">
+                <div key={item.id} className="flex items-center justify-between rounded-lg bg-[#93c57287] p-2 text-sm">
                   <span className="line-clamp-1">{item.name}</span>
                   <button onClick={() => toggleCustomItem(item)} className="text-xs text-red-600">Remove</button>
                 </div>
-              )) : <p className="rounded-lg bg-[#FBF8F2] p-4 text-center text-sm text-gray-500">No products selected yet.</p>}
+              )) : <p className="rounded-lg bg-[#93c57287] p-4 text-center text-sm text-gray-500">No products selected yet.</p>}
             </div>
             <div className="mt-4 border-t pt-4">
               <div className="flex justify-between text-sm">

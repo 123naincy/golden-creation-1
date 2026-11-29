@@ -6,6 +6,9 @@ import {
   getConnection,
   rollback,
 } from "../services/commerce.service.js";
+import { PORTER_STATUSES, normalizeEligibilityMode, porterDispatchAllowed } from "../services/payment-policy.js";
+import { sanitizeEligiblePinText } from "../services/ncr-pins.js";
+import { changedAuditFields, joinedAuditDb, sanitizeAuditValue, writeAuditEvent } from "../services/admin-audit.js";
 
 function cleanString(value) {
   return String(value || "").trim();
@@ -255,71 +258,152 @@ export async function getPaymentSettings(_req, res) {
 }
 
 export async function updatePaymentSettings(req, res) {
-  const percentage = Math.min(
-    100,
-    Math.max(1, Number(req.body?.default_partial_percent ?? 20))
-  );
+  const percentage = 20;
   const holdMinutes = Math.max(
     5,
     Math.min(120, Number(req.body?.stock_hold_minutes ?? 30))
   );
   try {
-    await dbQuery(
-      `UPDATE payment_settings
+    const minAmount = 1000;
+    const maxAmount = 3000;
+    const partialAbove = 3000;
+    const codDistance = 40;
+    const porterDistance = 40;
+    const eligibilityMode = normalizeEligibilityMode(req.body?.eligibility_mode);
+    const eligiblePins = sanitizeEligiblePinText(req.body?.eligible_pins ?? "");
+    const connection = await getConnection();
+    try {
+      await beginTransaction(connection);
+      const beforeRows = await connectionQuery(connection, "SELECT * FROM payment_settings WHERE id = 1 FOR UPDATE");
+      await connectionQuery(
+        connection,
+        `UPDATE payment_settings
           SET full_online_enabled=?,
               partial_cod_enabled=?,
               full_cod_enabled=?,
               default_partial_percent=?,
               stock_hold_minutes=?,
+              cod_min_amount=?,
+              cod_max_amount=?,
+              cod_pin_restricted=?,
+              cod_pins=?,
+              porter_enabled=?,
+              porter_pins=?,
+              porter_collects_cod=?,
+              cod_max_distance_km=?,
+              partial_cod_above=?,
+              porter_max_distance_km=?,
+              porter_requires_full_payment=?,
+              porter_customer_pays_delivery=?,
+              eligibility_mode=?,
+              eligible_pins=?,
               updated_by=?
         WHERE id=1`,
-      [
-        req.body?.full_online_enabled ? 1 : 0,
-        req.body?.partial_cod_enabled ? 1 : 0,
-        req.body?.full_cod_enabled === false ? 0 : 1,
-        percentage,
-        holdMinutes,
-        Number(req.admin?.id) || null,
-      ]
-    );
+        [
+          1,
+          req.body?.partial_cod_enabled ? 1 : 0,
+          req.body?.full_cod_enabled ? 1 : 0,
+          percentage,
+          holdMinutes,
+          minAmount,
+          maxAmount,
+          req.body?.cod_pin_restricted ? 1 : 0,
+          cleanString(req.body?.cod_pins).slice(0, 4000),
+          req.body?.porter_enabled ? 1 : 0,
+          cleanString(req.body?.porter_pins).slice(0, 4000),
+          0,
+          codDistance,
+          partialAbove,
+          porterDistance,
+          1,
+          1,
+          eligibilityMode,
+          eligiblePins,
+          Number(req.admin?.id) || null,
+        ]
+      );
+      const afterRows = await connectionQuery(connection, "SELECT * FROM payment_settings WHERE id = 1");
+      await writeAuditEvent({
+        adminId: req.admin?.id,
+        actorName: req.admin?.name,
+        actorEmail: req.admin?.email,
+        actorRole: req.admin?.role,
+        source: "backend",
+        layer: "confirmed",
+        module: "Payments",
+        page: "/payment-settings",
+        action: "Update",
+        outcome: "success",
+        method: "PUT",
+        path: "/payment-settings",
+        recordId: "1",
+        previousValue: sanitizeAuditValue(beforeRows[0] || {}),
+        updatedValue: sanitizeAuditValue(afterRows[0] || {}),
+        changedFields: changedAuditFields(beforeRows[0], afterRows[0]),
+        detail: { persistence: "same-transaction", confirmed: true },
+      }, joinedAuditDb((sql, params) => connectionQuery(connection, sql, params)));
+      await commit(connection);
+      req.auditPersisted = true;
+    } catch (error) {
+      await rollback(connection);
+      throw error;
+    } finally {
+      connection.release();
+    }
     await activity(req, "Updated payment settings", `Partial COD ${percentage}%`);
     res.json({ message: "Payment settings updated" });
   } catch (error) {
-    res.status(400).json({ message: error.message || "Failed to update payment settings" });
+    res.status(error.statusCode || 400).json({ message: error.message || "Failed to update payment settings" });
   }
 }
 
 export async function savePartialCodRule(req, res) {
-  const type = cleanString(req.body?.target_type || req.body?.targetType);
-  const targetId = Number(req.body?.target_id || req.body?.targetId);
-  if (!["Product", "Category", "Collection"].includes(type) || !targetId) {
-    return res.status(400).json({ message: "Choose a valid target" });
+  return res.status(422).json({
+    message: "Partial COD overrides cannot change the approved 20% advance or the cart total bands",
+  });
+}
+
+export async function savePorterBooking(req, res) {
+  const id = Number(req.params.id);
+  const reference = cleanString(req.body?.porter_booking_reference || req.body?.reference).slice(0, 120);
+  const status = cleanString(req.body?.porter_status || req.body?.status) || "Booked";
+  if (!id) return res.status(400).json({ message: "Invalid order" });
+  if (!PORTER_STATUSES.includes(status)) {
+    return res.status(400).json({ message: "Choose a Porter delivery status" });
   }
-  const percentage =
-    req.body?.percentage === null || req.body?.percentage === ""
-      ? null
-      : Math.min(100, Math.max(1, Number(req.body.percentage)));
   try {
-    await dbQuery(
-      `INSERT INTO partial_cod_rules
-        (target_type, target_id, percentage, eligible, priority, status)
-       VALUES (?, ?, ?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE
-         percentage=VALUES(percentage), eligible=VALUES(eligible),
-         priority=VALUES(priority), status=VALUES(status)`,
-      [
-        type,
-        targetId,
-        percentage,
-        req.body?.eligible === false ? 0 : 1,
-        Number(req.body?.priority) || 0,
-        cleanString(req.body?.status) || "Active",
-      ]
+    const rows = await dbQuery(
+      "SELECT id, delivery_method, payment_status, total_amount, amount_paid, cod_due FROM orders WHERE id = ? LIMIT 1",
+      [id]
     );
-    await activity(req, "Saved Partial COD rule", `${type} ${targetId}`);
-    res.json({ message: "Partial COD rule saved" });
+    const order = rows[0];
+    if (!order) return res.status(404).json({ message: "Order not found" });
+    if (order.delivery_method !== "Porter") {
+      return res.status(422).json({ message: "This order does not use Porter delivery" });
+    }
+    const dispatch = porterDispatchAllowed(order, status);
+    if (!dispatch.allowed) {
+      return res.status(422).json({ message: dispatch.reason });
+    }
+    await dbQuery(
+      `UPDATE orders
+          SET porter_booking_reference = ?,
+              porter_status = ?,
+              logistics_provider = 'Porter'
+        WHERE id = ?`,
+      [reference || null, status, id]
+    );
+    await activity(req, "Saved Porter booking", `Order ${id}: ${reference || status}`);
+    res.json({
+      message: "Porter booking saved",
+      porter_booking_reference: reference,
+      porter_status: status,
+      total_amount: order.total_amount,
+      amount_paid: order.amount_paid,
+      cod_due: order.cod_due,
+    });
   } catch (error) {
-    res.status(400).json({ message: error.message || "Failed to save Partial COD rule" });
+    res.status(400).json({ message: error.message || "Failed to save Porter booking" });
   }
 }
 

@@ -300,7 +300,7 @@ function MenuManagement() {
             <div className="p-8 text-center text-sm text-gray-500">No menus created yet.</div>
           )}
 
-          <div className="mt-6 rounded-xl border bg-[#FBF8F2] p-4">
+          <div className="mt-6 rounded-xl border bg-[#93c57287] p-4">
             <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">Desktop Preview</p>
             <div className="flex flex-wrap gap-2 rounded-lg bg-[#bf7b28] p-3">
               {tree.map((item) => (

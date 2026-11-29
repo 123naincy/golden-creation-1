@@ -120,7 +120,7 @@ export default function Blog() {
                 </div>
 
                 {!filtered.length && (
-                  <div className="mt-4 rounded-2xl border border-dashed border-[#E8DDBF] bg-[#FBF8F2] px-5 py-8 text-center">
+                  <div className="mt-4 rounded-2xl border border-dashed border-[#E8DDBF] bg-[#93c57287] px-5 py-8 text-center">
                     <h2 className="text-lg font-semibold text-[#242414]">No articles available yet</h2>
                     <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-gray-500">
                       New buying guides and stationery stories will appear here. You can browse products meanwhile.

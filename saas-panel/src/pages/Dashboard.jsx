@@ -459,7 +459,7 @@ const Dashboard = () => {
 
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[650px] text-sm">
-                  <thead className="bg-[#FBF8F2]">
+                  <thead className="bg-[#93c57287]">
                     <tr className="text-left text-xs uppercase tracking-wide text-gray-500">
                       <th className="px-4 py-3">
                         Product ID
@@ -496,7 +496,7 @@ const Dashboard = () => {
                           key={
                             product.id
                           }
-                          className="border-b border-gray-100 hover:bg-[#FBF8F2]"
+                          className="border-b border-gray-100 hover:bg-[#93c57287]"
                         >
                           <td className="px-4 py-3 font-medium text-gray-600">
                             PRD-
@@ -614,7 +614,7 @@ const Dashboard = () => {
                     value={customerQuery}
                     onChange={(event) => setCustomerQuery(event.target.value)}
                     placeholder="Search customer by name, email, or phone"
-                    className="mt-1 w-full rounded-xl border border-gray-200 bg-[#FBF8F2] p-3 text-sm font-normal outline-none focus:border-[#C2863F]"
+                    className="mt-1 w-full rounded-xl border border-gray-200 bg-[#93c57287] p-3 text-sm font-normal outline-none focus:border-[#C2863F]"
                   />
                 </label>
                 {customerResults.length > 0 && (
@@ -624,7 +624,7 @@ const Dashboard = () => {
                         type="button"
                         key={customer.id}
                         onClick={() => selectCustomerForWhatsapp(customer)}
-                        className="block w-full border-b px-3 py-2 text-left hover:bg-[#FBF8F2]"
+                        className="block w-full border-b px-3 py-2 text-left hover:bg-[#93c57287]"
                       >
                         <span className="font-medium">{customer.label || "Customer"}</span>
                         <span className="block text-xs text-gray-500">{[customer.phone, customer.email].filter(Boolean).join(" | ") || "No contact"}</span>
@@ -638,14 +638,14 @@ const Dashboard = () => {
                     value={mobileNumber}
                     onChange={(event) => setMobileNumber(event.target.value)}
                     placeholder="Enter WhatsApp mobile number"
-                    className="mt-1 w-full rounded-xl border border-gray-200 bg-[#FBF8F2] p-3 text-sm font-normal outline-none focus:border-[#C2863F]"
+                    className="mt-1 w-full rounded-xl border border-gray-200 bg-[#93c57287] p-3 text-sm font-normal outline-none focus:border-[#C2863F]"
                   />
                 </label>
                 <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
                   <select
                     onChange={(event) => importWhatsappTemplate(event.target.value)}
                     defaultValue=""
-                    className="rounded-xl border border-gray-200 bg-[#FBF8F2] p-3 text-sm outline-none focus:border-[#C2863F]"
+                    className="rounded-xl border border-gray-200 bg-[#93c57287] p-3 text-sm outline-none focus:border-[#C2863F]"
                   >
                     <option value="">Import saved template</option>
                     {templates.map((template) => (
@@ -658,7 +658,7 @@ const Dashboard = () => {
                     value={templateName}
                     onChange={(event) => setTemplateName(event.target.value)}
                     placeholder="Template name"
-                    className="rounded-xl border border-gray-200 bg-[#FBF8F2] p-3 text-sm outline-none focus:border-[#C2863F]"
+                    className="rounded-xl border border-gray-200 bg-[#93c57287] p-3 text-sm outline-none focus:border-[#C2863F]"
                   />
                 </div>
                 <textarea
@@ -671,7 +671,7 @@ const Dashboard = () => {
                       e.target.value
                     )
                   }
-                  className="w-full resize-none rounded-xl border border-gray-200 bg-[#FBF8F2] p-3 text-sm outline-none focus:border-[#C2863F]"
+                  className="w-full resize-none rounded-xl border border-gray-200 bg-[#93c57287] p-3 text-sm outline-none focus:border-[#C2863F]"
                 />
               </div>
 

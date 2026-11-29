@@ -200,7 +200,7 @@ function BundleManagement() {
         <section className="rounded-xl border bg-white p-4 shadow-sm">
           <div className="overflow-x-auto">
             <table className="min-w-[850px] w-full text-left text-sm">
-              <thead className="bg-[#FBF8F2] text-xs uppercase text-gray-500">
+              <thead className="bg-[#93c57287] text-xs uppercase text-gray-500">
                 <tr>
                   <th className="p-3">Bundle</th>
                   <th className="p-3">Items</th>

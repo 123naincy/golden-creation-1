@@ -85,7 +85,7 @@ function CorporateOrders() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FBF8F2]">
+    <div className="min-h-screen bg-[#93c57287]">
       <Navbar />
       <main>
         <section className="border-b bg-[#FFF49C] px-4 py-8 md:px-8 md:py-12">
@@ -135,7 +135,7 @@ function CorporateOrders() {
                 <textarea value={form.message} onChange={(event) => updateForm("message", event.target.value)} rows={5} className="mt-1 w-full rounded-lg border px-3 py-2 text-sm" placeholder="Mention quantities, branding, packaging, delivery city, or any special product request." />
               </label>
             </div>
-            {status && <p className="mt-4 rounded-lg bg-[#FBF8F2] px-4 py-3 text-sm text-[#7A4D18]">{status}</p>}
+            {status && <p className="mt-4 rounded-lg bg-[#93c57287] px-4 py-3 text-sm text-[#7A4D18]">{status}</p>}
             <button disabled={submitting} className="mobile-touch-target mt-5 w-full rounded-lg bg-[#C2863F] px-5 py-3 text-sm font-semibold text-white disabled:opacity-60 sm:w-auto">
               {submitting ? "Submitting..." : "Submit Enquiry"}
             </button>
@@ -149,7 +149,7 @@ function CorporateOrders() {
                 const selected = selectedProducts.some((item) => item.id === product.id);
                 return (
                   <button key={product.id} type="button" onClick={() => toggleProduct(product)} className={`mobile-touch-target flex w-full items-center gap-3 rounded-lg border p-2 text-left ${selected ? "border-[#C2863F] bg-[#FFF9C9]" : "bg-white"}`}>
-                    <div className="flex h-12 w-12 items-center justify-center rounded bg-[#FBF8F2]">
+                    <div className="flex h-12 w-12 items-center justify-center rounded bg-[#93c57287]">
                       {product.imageUrl && <img src={product.imageUrl} alt="" className="h-full w-full object-contain" />}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -160,7 +160,7 @@ function CorporateOrders() {
                 );
               })}
             </div>
-            <div className="mt-4 rounded-lg bg-[#FBF8F2] p-3">
+            <div className="mt-4 rounded-lg bg-[#93c57287] p-3">
               <p className="text-sm font-semibold">{selectedProducts.length} selected products</p>
               <p className="mt-1 text-xs text-gray-500">Selected products are sent with the enquiry so staff can prepare the quotation faster.</p>
             </div>
@@ -183,7 +183,7 @@ function Field({ label, value, onChange, type = "text", required = false, placeh
 
 function Info({ label, value }) {
   return (
-    <div className="rounded-lg bg-[#FBF8F2] p-3">
+    <div className="rounded-lg bg-[#93c57287] p-3">
       <p className="font-semibold text-[#242414]">{label}</p>
       <p className="mt-1 text-xs">{value}</p>
     </div>

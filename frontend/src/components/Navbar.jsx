@@ -397,7 +397,7 @@ const Navbar = () => {
                   }`}
                 >
                   <div className="rounded-xl border border-gray-100 bg-white p-3 shadow-xl">
-                  <button onClick={() => navigate("/profile")} className="w-full rounded-lg px-3 py-2 text-left font-medium hover:bg-[#FBF8F2]">
+                  <button onClick={() => navigate("/profile")} className="w-full rounded-lg px-3 py-2 text-left font-medium hover:bg-[#93c57287]">
                     Profile Dashboard
                   </button>
                   <button
@@ -464,7 +464,7 @@ const Navbar = () => {
         </div>
 
         {open && (
-          <div className="mx-auto mt-3 flex max-w-7xl flex-col gap-2 rounded-2xl border border-gray-100 bg-[#FBF8F2] p-3 md:hidden">
+          <div className="mx-auto mt-3 flex max-w-7xl flex-col gap-2 rounded-2xl border border-gray-100 bg-[#93c57287] p-3 md:hidden">
             {menuItems.map((item) => (
               <MobileMenuItem
                 key={item.id}
@@ -552,7 +552,7 @@ function DesktopMenuItem({
                 key={child.id}
                 type="button"
                 onClick={() => onNavigate(child)}
-                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium hover:bg-[#FBF8F2]"
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium hover:bg-[#93c57287]"
               >
                 {child.icon && <img src={child.icon} alt="" className="h-5 w-5 rounded object-contain" />}
                 <span>{child.title}</span>
@@ -560,7 +560,7 @@ function DesktopMenuItem({
             ))}
           </div>
           {item.mega_menu && (
-            <div className="rounded-lg bg-[#FBF8F2] p-3">
+            <div className="rounded-lg bg-[#93c57287] p-3">
               {item.image ? (
                 <img src={item.image} alt="" className="h-24 w-full rounded-md object-cover" />
               ) : (
@@ -701,7 +701,7 @@ function SearchResults({
                 event.preventDefault()
               }
               onClick={() => onSelect(product)}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition hover:bg-[#FBF8F2]"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition hover:bg-[#93c57287]"
             >
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#F7F5EF]">
                 {product.type === "brand" && product.logo ? (
@@ -845,20 +845,20 @@ function PopupTitle({ title, meta }) {
   return (
     <div className="mb-2 flex items-center justify-between">
       <p className="font-semibold text-[#242414]">{title}</p>
-      <span className="rounded-full bg-[#FBF8F2] px-2 py-1 text-xs text-gray-500">{meta}</span>
+      <span className="rounded-full bg-[#93c57287] px-2 py-1 text-xs text-gray-500">{meta}</span>
     </div>
   );
 }
 
 function MiniItemList({ items = [], emptyText, showQuantity = false }) {
   if (!items.length) {
-    return <p className="rounded-lg bg-[#FBF8F2] px-3 py-4 text-center text-xs text-gray-500">{emptyText}</p>;
+    return <p className="rounded-lg bg-[#93c57287] px-3 py-4 text-center text-xs text-gray-500">{emptyText}</p>;
   }
 
   return (
     <div className="max-h-56 space-y-2 overflow-y-auto">
       {items.slice(0, 4).map((item) => (
-        <div key={item.cartKey || item.id} className="flex gap-2 rounded-lg p-2 hover:bg-[#FBF8F2]">
+        <div key={item.cartKey || item.id} className="flex gap-2 rounded-lg p-2 hover:bg-[#93c57287]">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#F7F5EF]">
             {item.imageUrl ? <img src={item.imageUrl} alt="" className="h-full w-full rounded-md object-contain" /> : null}
           </div>

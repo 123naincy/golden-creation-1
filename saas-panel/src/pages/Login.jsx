@@ -304,7 +304,7 @@ const Login = ({
             className="space-y-5"
           >
             {mode === "login" && (
-              <div className="grid grid-cols-2 rounded-2xl border border-[#E6D7BF] bg-[#FBF8F2] p-1 text-sm font-semibold">
+              <div className="grid grid-cols-2 rounded-2xl border border-[#E6D7BF] bg-[#93c57287] p-1 text-sm font-semibold">
                 {[
                   ["admin", "Admin / Staff"],
                   ["affiliate", "Affiliate"],
@@ -350,7 +350,7 @@ const Login = ({
                   placeholder="Enter admin email"
                   autoComplete="email"
                   required
-                  className="w-full rounded-2xl border border-[#E6D7BF] bg-[#FBF8F2] px-4 py-3 text-sm outline-none transition-all duration-200 focus:border-[#C2863F] focus:bg-white focus:ring-4 focus:ring-[#D8A14B]/20"
+                  className="w-full rounded-2xl border border-[#E6D7BF] bg-[#93c57287] px-4 py-3 text-sm outline-none transition-all duration-200 focus:border-[#C2863F] focus:bg-white focus:ring-4 focus:ring-[#D8A14B]/20"
                 />
               </div>
             </div>
@@ -371,7 +371,7 @@ const Login = ({
                     placeholder="Enter password"
                     autoComplete="current-password"
                     required
-                    className="w-full rounded-2xl border border-[#E6D7BF] bg-[#FBF8F2] px-4 py-3 pr-20 text-sm outline-none transition-all duration-200 focus:border-[#C2863F] focus:bg-white focus:ring-4 focus:ring-[#D8A14B]/20"
+                    className="w-full rounded-2xl border border-[#E6D7BF] bg-[#93c57287] px-4 py-3 pr-20 text-sm outline-none transition-all duration-200 focus:border-[#C2863F] focus:bg-white focus:ring-4 focus:ring-[#D8A14B]/20"
                   />
                   <button
                     type="button"
@@ -405,7 +405,7 @@ const Login = ({
                   inputMode="numeric"
                   autoComplete="one-time-code"
                   required
-                  className="w-full rounded-2xl border border-[#E6D7BF] bg-[#FBF8F2] px-4 py-3 text-sm outline-none transition-all duration-200 focus:border-[#C2863F] focus:bg-white focus:ring-4 focus:ring-[#D8A14B]/20"
+                  className="w-full rounded-2xl border border-[#E6D7BF] bg-[#93c57287] px-4 py-3 text-sm outline-none transition-all duration-200 focus:border-[#C2863F] focus:bg-white focus:ring-4 focus:ring-[#D8A14B]/20"
                 />
               </div>
             )}
@@ -423,7 +423,7 @@ const Login = ({
                     inputMode="numeric"
                     autoComplete="one-time-code"
                     required
-                    className="w-full rounded-2xl border border-[#E6D7BF] bg-[#FBF8F2] px-4 py-3 text-sm outline-none transition-all duration-200 focus:border-[#C2863F] focus:bg-white focus:ring-4 focus:ring-[#D8A14B]/20"
+                    className="w-full rounded-2xl border border-[#E6D7BF] bg-[#93c57287] px-4 py-3 text-sm outline-none transition-all duration-200 focus:border-[#C2863F] focus:bg-white focus:ring-4 focus:ring-[#D8A14B]/20"
                   />
                 </div>
                 <div>
@@ -438,7 +438,7 @@ const Login = ({
                       placeholder="Enter new password"
                       autoComplete="new-password"
                       required
-                      className="w-full rounded-2xl border border-[#E6D7BF] bg-[#FBF8F2] px-4 py-3 pr-20 text-sm outline-none transition-all duration-200 focus:border-[#C2863F] focus:bg-white focus:ring-4 focus:ring-[#D8A14B]/20"
+                      className="w-full rounded-2xl border border-[#E6D7BF] bg-[#93c57287] px-4 py-3 pr-20 text-sm outline-none transition-all duration-200 focus:border-[#C2863F] focus:bg-white focus:ring-4 focus:ring-[#D8A14B]/20"
                     />
                     <button
                       type="button"

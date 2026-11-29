@@ -1,6 +1,20 @@
 import db from "../config/db.js";
 import { categoryGstTotal, composeCheckoutTotal } from "./checkout-totals.js";
 import { validateDiscountCart } from "./discount.service.js";
+import {
+  APPROVED_DISTANCE_METERS,
+  PORTER_DELIVERY_LABEL,
+  PORTER_PICKUP,
+  acceptedRoadMeters,
+  allocateDiscountedLines,
+  assertCapturedQuote,
+  buildPaymentPlan,
+  normalizeEligibilityMode,
+  rupeesToPaise,
+  shouldMeasureRoadDistance,
+} from "./payment-policy.js";
+import { eligiblePinSet, pinIsEligible } from "./ncr-pins.js";
+import { measureRoadDistance } from "./road-distance.js";
 
 export function dbQuery(sql, values = [], connection = db) {
   return new Promise((resolve, reject) => {
@@ -505,81 +519,36 @@ async function resolveTax(items, discountedSubtotal, subtotal, connection = db) 
   return taxed.total;
 }
 
-async function resolvePaymentOptions(items, finalTotal, connection = db) {
+async function resolvePaymentOptions(items, connection = db, context = {}) {
   const settingsRows = await dbQuery("SELECT * FROM payment_settings WHERE id = 1", [], connection);
   const settings = settingsRows[0] || {};
   const configured =
     Boolean(cleanString(process.env.RAZORPAY_KEY_ID)) &&
     Boolean(cleanString(process.env.RAZORPAY_KEY_SECRET)) &&
     Boolean(cleanString(process.env.RAZORPAY_WEBHOOK_SECRET));
-  const targetProductIds = [...new Set(items.flatMap((item) => item.stockLines.map((line) => line.productId)))];
-  const targetCategoryIds = [...new Set(items.flatMap((item) => [
-    item.categoryId,
-    ...item.bundleItems.map((bundleItem) => bundleItem.categoryId),
-  ]).filter(Boolean))];
-  const targetCollectionIds = [...new Set(items.flatMap((item) => item.collectionIds))];
-  const rules = await dbQuery(
-    "SELECT * FROM partial_cod_rules WHERE status = 'Active' ORDER BY priority DESC, id",
-    [],
-    connection
-  );
-  let eligible = true;
-  let percentage = Number(settings.default_partial_percent || 20);
-
-  for (const productId of targetProductIds) {
-    const matches = rules.filter(
-      (rule) => rule.target_type === "Product" && Number(rule.target_id) === productId
-    );
-    if (matches.some((rule) => !Number(rule.eligible))) eligible = false;
-    percentage = Math.max(
-      percentage,
-      ...matches.filter((rule) => Number(rule.eligible)).map((rule) => Number(rule.percentage || 0))
-    );
-  }
-  for (const collectionId of targetCollectionIds) {
-    const matches = rules.filter(
-      (rule) => rule.target_type === "Collection" && Number(rule.target_id) === collectionId
-    );
-    if (matches.some((rule) => !Number(rule.eligible))) eligible = false;
-    percentage = Math.max(
-      percentage,
-      ...matches.filter((rule) => Number(rule.eligible)).map((rule) => Number(rule.percentage || 0))
-    );
-  }
-  const categoryMap = await categoryAncestorMap(targetCategoryIds, connection);
-  for (const categoryId of targetCategoryIds) {
-    const ancestors = categoryMap.get(categoryId) || new Set([categoryId]);
-    const matches = rules.filter(
-      (rule) => rule.target_type === "Category" && ancestors.has(Number(rule.target_id))
-    );
-    if (matches.some((rule) => !Number(rule.eligible))) eligible = false;
-    percentage = Math.max(
-      percentage,
-      ...matches.filter((rule) => Number(rule.eligible)).map((rule) => Number(rule.percentage || 0))
-    );
-  }
-  percentage = Math.min(100, Math.max(1, percentage));
-
+  const lines = allocateDiscountedLines(items, context.productDiscountAmount || 0);
+  const distance = context.distance || (shouldMeasureRoadDistance(settings.eligibility_mode)
+    ? await measureRoadDistance({
+      street: context.street || "",
+      city: context.city || "",
+      state: context.state || "",
+      pin: context.pin || "",
+      address: context.address || "",
+    })
+    : { verified: false, meters: null, kilometers: null, reason: "" });
+  const plan = buildPaymentPlan({
+    lines,
+    shippingFee: context.shippingFee || 0,
+    taxAmount: context.taxAmount || 0,
+    settings,
+    distance,
+    pin: context.pin || "",
+    razorpayConfigured: configured,
+    deliveryMethod: context.deliveryMethod,
+    quoteTotal: context.quoteTotal,
+  });
   return {
-    fullCod: {
-      enabled: Boolean(Number(settings.full_cod_enabled)),
-      amountOnline: 0,
-      amountCod: toMoney(finalTotal),
-    },
-    partialCod: {
-      enabled:
-        configured &&
-        Boolean(Number(settings.partial_cod_enabled)) &&
-        eligible,
-      percentage,
-      amountOnline: toMoney((finalTotal * percentage) / 100),
-      amountCod: toMoney(finalTotal - (finalTotal * percentage) / 100),
-    },
-    fullOnline: {
-      enabled: configured && Boolean(Number(settings.full_online_enabled)),
-      amountOnline: toMoney(finalTotal),
-      amountCod: 0,
-    },
+    ...plan,
     razorpayConfigured: configured,
     keyId: configured ? process.env.RAZORPAY_KEY_ID : "",
   };
@@ -588,8 +557,48 @@ async function resolvePaymentOptions(items, finalTotal, connection = db) {
 export async function buildCheckoutQuote(payload, connection = db) {
   const items = await normalizeCartItems(payload.items, connection);
   const subtotal = toMoney(items.reduce((sum, item) => sum + item.lineTotal, 0));
-  const shippingRule = await resolveShippingRule(items, subtotal, payload.customer || payload, connection);
-  if (!shippingRule) {
+  const customer = payload.customer || payload;
+  const deliveryMethod = cleanString(payload.deliveryMethod || customer.deliveryMethod) === "Porter" ? "Porter" : "Standard";
+  const pin = customer.zipCode || customer.zip_code || payload.zipCode || "";
+  let shippingRule = await resolveShippingRule(items, subtotal, customer, connection);
+  const street = customer.streetAddress || customer.address || "";
+  const address = [street, customer.city, customer.state, pin].filter(Boolean).join(", ");
+  const [paymentSettings] = await dbQuery("SELECT * FROM payment_settings WHERE id = 1", [], connection);
+  const eligibilityMode = normalizeEligibilityMode(paymentSettings?.eligibility_mode);
+  const distance = shouldMeasureRoadDistance(eligibilityMode)
+    ? await measureRoadDistance({
+      street,
+      city: customer.city || "",
+      state: customer.state || "",
+      pin,
+      address,
+    })
+    : { verified: false, meters: null, kilometers: null, reason: "" };
+  if (deliveryMethod === "Porter") {
+    const porterMeters = acceptedRoadMeters(distance.meters);
+    const pinEligible = pinIsEligible(pin, eligiblePinSet(paymentSettings?.eligible_pins));
+    const porterAllowed = Boolean(Number(paymentSettings?.porter_enabled)) && (
+      eligibilityMode === "pin"
+        ? pinEligible
+        : distance.verified === true && porterMeters != null && porterMeters <= APPROVED_DISTANCE_METERS
+    );
+    if (!porterAllowed) {
+      const error = new Error(eligibilityMode === "pin"
+        ? "Local Porter delivery is available only for an approved Delhi-NCR PIN code"
+        : porterMeters == null
+          ? "Local Porter delivery is unavailable until the road distance can be verified"
+          : "Local Porter delivery is not available beyond the road-distance limit");
+      error.statusCode = 422;
+      throw error;
+    }
+    shippingRule = {
+      id: shippingRule?.id || null,
+      name: PORTER_DELIVERY_LABEL,
+      charge: 0,
+      deliveryMethod: "Porter",
+      pickup: PORTER_PICKUP,
+    };
+  } else if (!shippingRule) {
     const error = new Error("Delivery is not available for this address");
     error.statusCode = 422;
     throw error;
@@ -624,10 +633,10 @@ export async function buildCheckoutQuote(payload, connection = db) {
     appliedDiscounts = discountResult.appliedDiscounts || [];
     discountCode = appliedDiscounts[0]?.code || discountCode || "";
   }
-  const priced = composeCheckoutTotal({
+  let priced = composeCheckoutTotal({
     subtotal,
     productDiscountAmount,
-    shippingFee,
+    shippingFee: deliveryMethod === "Porter" ? 0 : shippingFee,
     shippingDiscountAmount: 0,
     taxAmount: await resolveTax(items, toMoney(Math.max(0, subtotal - productDiscountAmount)), subtotal, connection),
   });
@@ -635,7 +644,22 @@ export async function buildCheckoutQuote(payload, connection = db) {
   shippingFee = priced.shippingFee;
   const taxAmount = priced.taxAmount;
   const totalAmount = priced.totalAmount;
-  const paymentOptions = await resolvePaymentOptions(items, totalAmount, connection);
+  const paymentOptions = await resolvePaymentOptions(items, connection, {
+    pin,
+    street,
+    address,
+    city: customer.city,
+    state: customer.state,
+    deliveryMethod,
+    productDiscountAmount,
+    shippingFee,
+    taxAmount,
+    distance,
+  });
+  const allocatedTotal = paymentOptions.fullOnline.amountOnline;
+  if (rupeesToPaise(allocatedTotal) !== rupeesToPaise(priced.totalAmount)) {
+    priced = { ...priced, totalAmount: allocatedTotal };
+  }
 
   return {
     items,
@@ -649,8 +673,15 @@ export async function buildCheckoutQuote(payload, connection = db) {
     shippingFee,
     shippingRule,
     taxAmount,
-    totalAmount,
+    totalAmount: priced.totalAmount,
     paymentOptions,
+    deliveryMethod,
+    delivery: {
+      method: deliveryMethod,
+      porter: paymentOptions.porter,
+      pickup: deliveryMethod === "Porter" ? PORTER_PICKUP : "",
+      buyerPaysPorter: deliveryMethod === "Porter",
+    },
   };
 }
 
@@ -723,6 +754,7 @@ export async function insertQuotedOrder(
     checkoutItemName(item?.productName, item?.itemType === "Bundle" ? "bundle" : "product");
     checkoutVariantTitle(item?.variantTitle);
   }
+  assertCapturedQuote({ quote, paymentMethod, codDue, amountPaid });
   const customer = payload.customer || {};
   const customerName =
     cleanString(customer.name) ||
@@ -738,8 +770,8 @@ export async function insertQuotedOrder(
        street_address, city, state, zip_code, payment_method, payment_status,
        subtotal, shipping_fee, tax_amount, discount_id, discount_code,
        discount_amount, total_amount, amount_paid, cod_due, payment_expires_at,
-       quote_snapshot, order_status, checkout_attempt_id
-     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       quote_snapshot, delivery_method, partial_advance_percent, order_status, checkout_attempt_id
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       orderNumber,
       Number(payload.userId || customer.userId) || null,
@@ -765,7 +797,19 @@ export async function insertQuotedOrder(
       JSON.stringify({
         shippingRule: quote.shippingRule,
         paymentOption: payload.paymentOption || paymentMethod,
+        deliveryMethod: quote.deliveryMethod || "Standard",
+        partialAdvancePercent: quote.paymentOptions?.partialCod?.percentage || null,
+        lines: quote.paymentOptions?.lines || [],
+        distance: quote.paymentOptions?.distance || null,
+        amountOnline: paymentMethod === "Full Online"
+          ? quote.paymentOptions?.fullOnline?.amountOnline
+          : paymentMethod === "Partial COD"
+            ? quote.paymentOptions?.partialCod?.amountOnline
+            : 0,
+        amountCod: codDue,
       }),
+      quote.deliveryMethod || "Standard",
+      paymentMethod === "Partial COD" ? quote.paymentOptions?.partialCod?.percentage || null : null,
       orderStatus,
       checkoutAttemptId,
     ]

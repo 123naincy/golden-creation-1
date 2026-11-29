@@ -61,7 +61,7 @@ function CorporateEnquiries() {
 
         <div className="mt-4 overflow-x-auto">
           <table className="min-w-[900px] w-full text-left text-sm">
-            <thead className="bg-[#FBF8F2] text-xs uppercase text-gray-500">
+            <thead className="bg-[#93c57287] text-xs uppercase text-gray-500">
               <tr>
                 <th className="p-3">Company</th>
                 <th className="p-3">Contact</th>

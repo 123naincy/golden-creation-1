@@ -1,5 +1,6 @@
 import db from "../config/db.js";
 import { fileURLToPath } from "url";
+import { ensurePaymentPolicyColumns } from "./payment-policy-schema.js";
 
 function query(sql, params = []) {
   return new Promise((resolve, reject) => {
@@ -72,7 +73,7 @@ export async function ensureCommerceMediaSchema() {
       id TINYINT UNSIGNED NOT NULL DEFAULT 1,
       full_online_enabled TINYINT(1) NOT NULL DEFAULT 0,
       partial_cod_enabled TINYINT(1) NOT NULL DEFAULT 0,
-      full_cod_enabled TINYINT(1) NOT NULL DEFAULT 1,
+      full_cod_enabled TINYINT(1) NOT NULL DEFAULT 0,
       default_partial_percent DECIMAL(5,2) NOT NULL DEFAULT 20.00,
       stock_hold_minutes INT NOT NULL DEFAULT 30,
       updated_by INT NULL,
@@ -83,7 +84,7 @@ export async function ensureCommerceMediaSchema() {
   await query(`
     INSERT IGNORE INTO payment_settings
       (id, full_online_enabled, partial_cod_enabled, full_cod_enabled, default_partial_percent, stock_hold_minutes)
-    VALUES (1, 0, 0, 1, 20.00, 30)
+    VALUES (1, 0, 0, 0, 20.00, 30)
   `);
 
   await query(`
@@ -113,6 +114,7 @@ export async function ensureCommerceMediaSchema() {
   await addColumn("orders", "stock_restored_at", "DATETIME NULL AFTER payment_completed_at");
   await addColumn("orders", "cod_collected_at", "DATETIME NULL AFTER stock_restored_at");
   await addColumn("orders", "quote_snapshot", "LONGTEXT NULL AFTER cod_collected_at");
+  await ensurePaymentPolicyColumns(query);
 
   await query(`
     CREATE TABLE IF NOT EXISTS payment_transactions (

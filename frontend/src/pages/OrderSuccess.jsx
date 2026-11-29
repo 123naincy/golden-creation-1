@@ -15,7 +15,7 @@ function OrderSuccess() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-[#FBF8F2] px-4 py-12 md:px-8">
+      <main className="min-h-screen bg-[#93c57287] px-4 py-12 md:px-8">
         <section className="mx-auto max-w-3xl rounded-3xl bg-white p-6 text-center shadow-sm md:p-10">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-50">
             <img src={verifyIcon} alt="" className="h-8 w-8" />
@@ -31,7 +31,7 @@ function OrderSuccess() {
           </p>
 
           {order && (
-            <div className="mx-auto mt-7 max-w-xl rounded-2xl border border-[#E8DDBF] bg-[#FBF8F2] p-4 text-left">
+            <div className="mx-auto mt-7 max-w-xl rounded-2xl border border-[#E8DDBF] bg-[#93c57287] p-4 text-left">
               <div className="grid gap-4 text-sm sm:grid-cols-2">
                 <Info label="Order ID" value={order.id || order.orderNumber || "-"} />
                 <Info label="Status" value={order.status || "Processing"} />

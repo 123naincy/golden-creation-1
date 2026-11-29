@@ -32,7 +32,7 @@ const faqs = [
 
 function Faqs() {
   return (
-    <div className="min-h-screen bg-[#FBF8F2]">
+    <div className="min-h-screen bg-[#93c57287]">
       <Navbar />
       <main className="mx-auto max-w-5xl px-4 py-10 md:px-8 md:py-14">
         <div className="rounded-3xl bg-white p-6 shadow-sm md:p-10">

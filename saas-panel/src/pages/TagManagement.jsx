@@ -182,7 +182,7 @@ function TagManagement() {
 
           <div className="mt-4 overflow-x-auto">
             <table className="min-w-[720px] w-full text-left text-sm">
-              <thead className="bg-[#FBF8F2] text-xs uppercase text-gray-500">
+              <thead className="bg-[#93c57287] text-xs uppercase text-gray-500">
                 <tr>
                   <th className="p-3"><input type="checkbox" aria-label="Select all tags" checked={allVisibleSelected} onChange={(event) => setSelected(event.target.checked ? tags.map((tag) => tag.id) : [])} /></th>
                   <th className="p-3">Tag</th>

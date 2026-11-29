@@ -47,7 +47,7 @@ function CorporateEnquiryDetail() {
             <Info label="Status" value={enquiry.status} />
           </div>
 
-          <div className="mt-5 rounded-xl bg-[#FBF8F2] p-4">
+          <div className="mt-5 rounded-xl bg-[#93c57287] p-4">
             <p className="text-xs font-semibold uppercase text-gray-500">Brief</p>
             <p className="mt-2 whitespace-pre-line text-sm text-gray-700">{enquiry.message || "No message provided."}</p>
           </div>

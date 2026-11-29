@@ -11,7 +11,7 @@ export function SkeletonBlock({ className = "" }) {
 
 export function PageLoader({ label = "Loading page" }) {
   return (
-    <div className="min-h-screen bg-[#FBF8F2] px-4 py-8 md:px-8">
+    <div className="min-h-screen bg-[#93c57287] px-4 py-8 md:px-8">
       <div className="mx-auto max-w-7xl">
         <span className="sr-only">{label}</span>
         <SkeletonBlock className="h-9 w-44" />

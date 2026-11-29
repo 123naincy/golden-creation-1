@@ -299,7 +299,7 @@ function RichBlogEditor({ value, onChange, onMessage, uploading, setUploading })
   return (
     <div className="mb-4">
       <p className="text-xs mb-1 text-black">Article Content</p>
-      <div className="rounded-lg border bg-[#FBF8F2] p-2">
+      <div className="rounded-lg border bg-[#93c57287] p-2">
         <div className="mb-2 flex flex-wrap gap-2">
           <button type="button" className={buttonClass} onClick={() => runCommand("undo")}>Undo</button>
           <button type="button" className={buttonClass} onClick={() => runCommand("redo")}>Redo</button>

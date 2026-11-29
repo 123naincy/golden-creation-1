@@ -64,7 +64,7 @@ function BundleDetail() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FBF8F2]">
+    <div className="min-h-screen bg-[#93c57287]">
       <Navbar />
       {loading ? (
         <main className="mx-auto max-w-7xl px-4 py-12 text-sm text-gray-500">Loading bundle...</main>
@@ -95,7 +95,7 @@ function BundleDetail() {
               <div className="mt-3 space-y-3">
                 {(bundle.items || []).map((item) => (
                   <div key={`${item.productId}-${item.variantId || "default"}`} className="flex gap-3 rounded-lg border p-3">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded bg-[#FBF8F2]">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded bg-[#93c57287]">
                       {item.imageUrl && <img src={item.imageUrl} alt="" className="h-full w-full object-contain" />}
                     </div>
                     <div className="min-w-0 flex-1">

@@ -194,7 +194,7 @@ export default function LeadManagement() {
 
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[1040px] text-left text-sm">
-            <thead className="border-b bg-[#FBF8F2] text-xs uppercase text-gray-500">
+            <thead className="border-b bg-[#93c57287] text-xs uppercase text-gray-500">
               <tr><th className="p-3">Lead</th><th>Source</th><th>Meeting</th><th>Company / Contact</th><th>Place</th><th>Owner</th><th>Status</th><th>Catalogs</th><th>Action</th></tr>
             </thead>
             <tbody>
@@ -285,7 +285,7 @@ export default function LeadManagement() {
             <h3 className="flex items-center gap-2 font-semibold"><FileText size={16} /> Status History</h3>
             <div className="mt-3 space-y-2">
               {history.map((item) => (
-                <div key={item.id} className="flex flex-col justify-between gap-1 rounded bg-[#FBF8F2] p-3 text-sm sm:flex-row">
+                <div key={item.id} className="flex flex-col justify-between gap-1 rounded bg-[#93c57287] p-3 text-sm sm:flex-row">
                   <div><span className="font-medium">{item.status}</span>{item.remarks && <span className="text-gray-500"> - {item.remarks}</span>}</div>
                   <span className="text-xs text-gray-400">{item.changed_by_name || "System"} | {new Date(item.created_at).toLocaleString()}</span>
                 </div>

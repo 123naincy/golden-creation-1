@@ -18,6 +18,9 @@ import {
   sendPaymentSuccessEmail,
 } from "../services/email.service.js";
 import { razorpayAmountPaise } from "../services/checkout-totals.js";
+import { buildPaymentPlan, normalizeEligibilityMode, shouldMeasureRoadDistance } from "../services/payment-policy.js";
+import { measureRoadDistance } from "../services/road-distance.js";
+import { normalizeCartItems } from "../services/commerce.service.js";
 import { placeRazorpayCheckout } from "../services/checkout-transaction.js";
 import {
   beginCheckoutAttempt,
@@ -130,6 +133,8 @@ function publicQuote(quote) {
     totalAmount: quote.totalAmount,
     discountCode: quote.discountCode,
     paymentOptions: quote.paymentOptions,
+    deliveryMethod: quote.deliveryMethod || "Standard",
+    delivery: quote.delivery || null,
   };
 }
 
@@ -470,7 +475,7 @@ async function finalizePayment({
         ? Number(order.total_amount) - Number(order.cod_due)
         : order.total_amount
     );
-    if (amount !== null && Math.abs(toMoney(amount) - expected) > 0.01) {
+    if (amount !== null && razorpayAmountPaise(amount) !== razorpayAmountPaise(expected)) {
       throw new Error("Payment amount does not match the order");
     }
     const paymentStatus =
@@ -713,6 +718,53 @@ export async function markCodCollected(req, res) {
     res.status(500).json({ message: error.message || "Unable to collect COD balance" });
   } finally {
     connection.release();
+  }
+}
+
+export async function previewPaymentEligibility(req, res) {
+  try {
+    const items = await normalizeCartItems(req.body?.items || []);
+    if (!items.length) {
+      return res.status(400).json({ message: "Add a product to preview payment eligibility" });
+    }
+    const [settings] = await dbQuery("SELECT * FROM payment_settings WHERE id = 1");
+    const customer = req.body?.customer || {};
+    const address = [customer.streetAddress || customer.address, customer.city, customer.state, customer.zipCode || customer.pin]
+      .filter(Boolean)
+      .join(", ");
+    const pin = customer.zipCode || customer.pin || "";
+    const mode = normalizeEligibilityMode(settings?.eligibility_mode);
+    const distance = shouldMeasureRoadDistance(mode) && address
+      ? await measureRoadDistance({
+        street: customer.streetAddress || customer.address || "",
+        city: customer.city || "",
+        state: customer.state || "",
+        pin,
+        address,
+      })
+      : { verified: false, meters: null, kilometers: null, reason: "" };
+    const plan = buildPaymentPlan({
+      lines: items.map((item) => ({
+        productId: item.productId,
+        name: item.productName,
+        quantity: item.quantity,
+        lineTotal: item.lineTotal,
+      })),
+      settings: settings || {},
+      distance,
+      pin,
+      razorpayConfigured: Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET),
+      deliveryMethod: req.body?.deliveryMethod === "Porter" ? "Porter" : "Standard",
+    });
+    res.json({
+      cart: plan.cart,
+      lines: plan.lines,
+      distance: plan.distance,
+      fullOnlineAvailable: true,
+      eligibility: plan.eligibility,
+    });
+  } catch (error) {
+    res.status(error.statusCode || 500).json({ message: error.message || "Unable to preview payment eligibility" });
   }
 }
 
