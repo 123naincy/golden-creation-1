@@ -225,7 +225,7 @@ function BrandForm() {
             <Section title="Brand Products">
               <div className="overflow-x-auto">
                 <table className="min-w-[620px] w-full text-left text-sm">
-                  <thead className="bg-[#FBF8F2] text-xs uppercase text-gray-500">
+                  <thead className="bg-[#93c57287] text-xs uppercase text-gray-500">
                     <tr>
                       <th className="p-3">Product</th>
                       <th className="p-3">SKU</th>
@@ -258,7 +258,7 @@ function BrandForm() {
             {form.banner ? (
               <img src={form.banner} alt="" className="h-36 w-full object-cover" />
             ) : (
-              <div className="h-36 bg-[#FBF8F2]" />
+              <div className="h-36 bg-[#93c57287]" />
             )}
             <div className="p-4">
               <div className="-mt-12 mb-3 flex h-20 w-20 items-center justify-center rounded-xl border bg-white p-2 shadow-sm">
@@ -338,7 +338,7 @@ function UploadBox({ label, value, onDrop, onClear }) {
           event.preventDefault();
           onDrop(event.dataTransfer.files?.[0]);
         }}
-        className="rounded-xl border-2 border-dashed border-[#E4D2B1] bg-[#FBF8F2] p-4 text-center"
+        className="rounded-xl border-2 border-dashed border-[#E4D2B1] bg-[#93c57287] p-4 text-center"
       >
         {value ? (
           <img src={value} alt={label} className="mx-auto h-28 w-full object-contain" />

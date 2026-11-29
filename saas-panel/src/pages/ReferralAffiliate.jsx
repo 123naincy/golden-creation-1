@@ -619,7 +619,7 @@ function DataTable({ headers, rows }) {
     <div className="overflow-x-auto">
       <table className="w-full min-w-[720px] text-left text-sm">
         <thead>
-          <tr className="border-b bg-[#FBF8F2] text-xs uppercase tracking-[0.08em] text-gray-500">
+          <tr className="border-b bg-[#93c57287] text-xs uppercase tracking-[0.08em] text-gray-500">
             {headers.map((header) => (
               <th key={header} className="px-3 py-3">{header}</th>
             ))}
@@ -650,7 +650,7 @@ function SimpleList({ rows }) {
   return (
     <div className="space-y-2">
       {rows.map((row, index) => (
-        <div key={index} className="flex items-center justify-between rounded-xl bg-[#FBF8F2] px-3 py-2 text-sm">
+        <div key={index} className="flex items-center justify-between rounded-xl bg-[#93c57287] px-3 py-2 text-sm">
           <span className="font-semibold">{row[0]}</span>
           <span>{row[1]}</span>
           <span className="text-xs text-gray-500">{row[2]}</span>

@@ -42,7 +42,7 @@ function Brands() {
     <div className="min-h-screen bg-white">
       <Navbar />
       <main>
-        <section className="border-b bg-[#FBF8F2] px-4 py-10 md:px-8">
+        <section className="border-b bg-[#93c57287] px-4 py-10 md:px-8">
           <div className="mx-auto max-w-7xl">
             <p className="text-xs font-semibold uppercase tracking-wide text-[#C2863F]">Shop by brand</p>
             <h1 className="mt-2 text-3xl font-bold text-gray-950">All Brands</h1>
@@ -101,7 +101,7 @@ function BrandCard({ brand, onClick, featured = false }) {
       onClick={onClick}
       className="rounded-xl border bg-white p-5 text-left shadow-sm transition hover:-translate-y-1 hover:border-[#C2863F] hover:shadow-md"
     >
-      <div className="flex h-20 items-center justify-center rounded-lg bg-[#FBF8F2]">
+      <div className="flex h-20 items-center justify-center rounded-lg bg-[#93c57287]">
         {brand.logo ? (
           <img src={brand.logo} alt={brand.name} className="h-14 w-full object-contain" />
         ) : (

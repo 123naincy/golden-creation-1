@@ -161,7 +161,7 @@ export default function AffiliateDashboard() {
                   placeholder="/product/slug or /category/slug"
                   className="w-full rounded-xl border px-3 py-2 text-sm"
                 />
-                <p className="break-all rounded-xl bg-[#FBF8F2] p-3 text-xs text-gray-600">{defaultLink}</p>
+                <p className="break-all rounded-xl bg-[#93c57287] p-3 text-xs text-gray-600">{defaultLink}</p>
                 <button className="rounded-xl bg-[#404C31] px-4 py-2 text-sm font-semibold text-white">Generate & Copy</button>
               </form>
             </section>
@@ -212,7 +212,7 @@ export default function AffiliateDashboard() {
             <h3 className="text-lg font-semibold">Recent Commission</h3>
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[720px] text-left text-sm">
-                <thead className="bg-[#FBF8F2] text-xs uppercase text-gray-500">
+                <thead className="bg-[#93c57287] text-xs uppercase text-gray-500">
                   <tr>
                     <th className="px-3 py-3">Date</th>
                     <th className="px-3 py-3">Order</th>

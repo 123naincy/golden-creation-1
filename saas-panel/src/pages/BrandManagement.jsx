@@ -147,7 +147,7 @@ function BrandManagement() {
 
         <div className="mt-4 overflow-x-auto">
           <table className="min-w-[900px] w-full text-left text-sm">
-            <thead className="bg-[#FBF8F2] text-xs uppercase text-gray-500">
+            <thead className="bg-[#93c57287] text-xs uppercase text-gray-500">
               <tr>
                 <th className="p-3"><input type="checkbox" aria-label="Select all brands" checked={allVisibleSelected} onChange={(event) => setSelectedIds(event.target.checked ? brands.map((brand) => brand.id) : [])} /></th>
                 <th className="p-3">Brand</th>
@@ -254,7 +254,7 @@ function BrandImage({ src, name }) {
   }
 
   return (
-    <div className="flex h-12 w-12 items-center justify-center rounded-lg border bg-[#FBF8F2] text-sm font-semibold text-[#A68B5B]">
+    <div className="flex h-12 w-12 items-center justify-center rounded-lg border bg-[#93c57287] text-sm font-semibold text-[#A68B5B]">
       {String(name || "B").charAt(0).toUpperCase()}
     </div>
   );

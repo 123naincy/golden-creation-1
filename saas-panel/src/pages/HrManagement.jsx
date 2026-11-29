@@ -248,7 +248,7 @@ export default function HrManagement() {
               <h2 className="mb-4 text-lg font-semibold">Today Attendance</h2>
               <table className="w-full min-w-[680px] text-sm">
                 <thead>
-                  <tr className="border-b bg-[#FBF8F2] text-left text-xs uppercase tracking-[0.08em] text-gray-500">
+                  <tr className="border-b bg-[#93c57287] text-left text-xs uppercase tracking-[0.08em] text-gray-500">
                     <th className="px-3 py-3">Employee</th>
                     <th>Status</th>
                     <th>Check In</th>
@@ -278,7 +278,7 @@ export default function HrManagement() {
             <h2 className="mb-4 text-lg font-semibold">Task Performance Detail</h2>
             <table className="w-full min-w-[980px] text-sm">
               <thead>
-                <tr className="border-b bg-[#FBF8F2] text-left text-xs uppercase tracking-[0.08em] text-gray-500">
+                <tr className="border-b bg-[#93c57287] text-left text-xs uppercase tracking-[0.08em] text-gray-500">
                   <th className="p-3">Staff</th>
                   {metrics.map(([label]) => <th key={label}>{label}</th>)}
                   <th>Attendance Score</th>

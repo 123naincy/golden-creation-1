@@ -438,7 +438,7 @@ const AddEditProduct = () => {
             <textarea value={form.description || ""} onChange={(event) => updateField("description", event.target.value)} rows={4} className="border rounded-lg p-2.5 text-sm w-full mt-1 resize-none" />
           </div>
 
-          <div className="mt-6 rounded-xl border bg-[#FBF8F2] p-4">
+          <div className="mt-6 rounded-xl border bg-[#93c57287] p-4">
             <SectionHeader icon={infoIcon} title="SEO" description="Search title, description, canonical URL, and crawl directive." />
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <SeoInput label="Slug" value={form.slug || ""} onChange={(value) => updateField("slug", value)} hint={`${String(form.slug || "").length}/140`} />

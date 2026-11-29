@@ -363,7 +363,7 @@ export default function SalesCatalogManagement() {
           <label className="text-sm"><span className="font-medium">PDF Layout</span><select value={layout} onChange={(event) => setLayout(event.target.value)} className="mt-1 w-full rounded border px-3 py-2"><option value="2x2">2 x 2 - Detailed (4/page)</option><option value="2x4">2 x 4 - Compact (8/page)</option></select></label>
         </div>
 
-        <div className="mt-5 rounded border bg-[#FBF8F2] p-4">
+        <div className="mt-5 rounded border bg-[#93c57287] p-4">
           <h3 className="font-medium">Product Filters</h3>
           <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
             <Field label="Keyword" value={filters.q} onChange={(q) => setFilters({ ...filters, q })} placeholder="Product, SKU or description" />
@@ -431,7 +431,7 @@ export default function SalesCatalogManagement() {
         </div>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[1100px] text-left text-sm">
-            <thead className="border-b bg-[#FBF8F2] text-xs uppercase text-gray-500"><tr><th className="p-3">Catalog</th><th>Lead</th><th>Products</th><th>Layout</th><th>Status</th><th>Created By</th><th>Updated</th><th>Actions</th></tr></thead>
+            <thead className="border-b bg-[#93c57287] text-xs uppercase text-gray-500"><tr><th className="p-3">Catalog</th><th>Lead</th><th>Products</th><th>Layout</th><th>Status</th><th>Created By</th><th>Updated</th><th>Actions</th></tr></thead>
             <tbody>
               {catalogs.map((catalog) => <tr key={catalog.id} className="border-b">
                 <td className="p-3"><p className="font-semibold">{catalog.name}</p><p className="text-xs text-gray-400">#{catalog.id}</p></td>

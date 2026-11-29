@@ -62,7 +62,7 @@ function getTransporter() {
 
 function shell({ title, preview, body }) {
   return `
-    <div style="margin:0;padding:0;background:#fbf8f2;font-family:Arial,Helvetica,sans-serif;color:#242414;">
+    <div style="margin:0;padding:0;background:#93c57287;font-family:Arial,Helvetica,sans-serif;color:#242414;">
       <div style="display:none;max-height:0;overflow:hidden;">${preview}</div>
       <div style="max-width:620px;margin:0 auto;padding:24px;">
         <div style="background:#fff;border-radius:18px;overflow:hidden;border:1px solid #eadfca;">
@@ -118,7 +118,7 @@ export async function sendEmailOtp(email, otp) {
       preview: "Use this OTP to login to Golden Creation.",
       body: `
         <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#4f4a3d;">Use the OTP below to complete your Golden Creation login. It is valid for 10 minutes.</p>
-        <div style="display:inline-block;letter-spacing:7px;font-size:30px;font-weight:700;background:#fbf8f2;border:1px solid #eadfca;border-radius:14px;padding:14px 18px;color:#a06422;">${otp}</div>
+        <div style="display:inline-block;letter-spacing:7px;font-size:30px;font-weight:700;background:#93c57287;border:1px solid #eadfca;border-radius:14px;padding:14px 18px;color:#a06422;">${otp}</div>
         <p style="margin:18px 0 0;font-size:13px;color:#7c7563;">Do not share this code with anyone.</p>
       `,
     }),

@@ -95,7 +95,7 @@ const Contact = () => {
 
       {/* MAIN SECTION */}
 
-      <main className="recaptcha-safe bg-[#FBF8F2] px-4 py-8 md:px-8 md:py-10">
+      <main className="recaptcha-safe bg-[#93c57287] px-4 py-8 md:px-8 md:py-10">
         <div className="mx-auto grid max-w-7xl min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
           {/* CONTACT FORM */}
 
@@ -155,12 +155,12 @@ const Contact = () => {
                 value={form.message}
                 onChange={(event) => updateField("message", event.target.value)}
                 required
-                className="mt-1 h-32 w-full rounded-xl border border-gray-200 bg-[#FBF8F2] p-3 text-sm outline-none transition focus:border-[#C2863F] focus:bg-white"
+                className="mt-1 h-32 w-full rounded-xl border border-gray-200 bg-[#93c57287] p-3 text-sm outline-none transition focus:border-[#C2863F] focus:bg-white"
               />
             </div>
 
             {feedback && (
-              <p className="mt-4 rounded-xl bg-[#FBF8F2] px-4 py-3 text-sm text-[#7A4D18]">
+              <p className="mt-4 rounded-xl bg-[#93c57287] px-4 py-3 text-sm text-[#7A4D18]">
                 {feedback}
               </p>
             )}
@@ -259,7 +259,7 @@ const Contact = () => {
                 </a>
               </div>
 
-              <div className="border-t border-[#E8DDBF] bg-[#FBF8F2] p-5 text-center md:hidden">
+              <div className="border-t border-[#E8DDBF] bg-[#93c57287] p-5 text-center md:hidden">
                 <p className="text-sm font-semibold text-[#242414]">Golden Creation, Sector 56, Gurugram</p>
                 <p className="mx-auto mt-2 max-w-xs text-xs leading-5 text-gray-500">
                   Tap below to open the exact store location in Google Maps.
@@ -342,7 +342,7 @@ function Field({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         required={required}
-      className="mobile-touch-target mt-1 w-full rounded-xl border border-gray-200 bg-[#FBF8F2] p-3 text-sm outline-none transition focus:border-[#C2863F] focus:bg-white"
+      className="mobile-touch-target mt-1 w-full rounded-xl border border-gray-200 bg-[#93c57287] p-3 text-sm outline-none transition focus:border-[#C2863F] focus:bg-white"
       />
     </div>
   );
@@ -356,7 +356,7 @@ function ContactCard({
   href,
 }) {
   const content = (
-    <div className="flex min-w-0 gap-4 rounded-2xl border border-gray-100 bg-[#FBF8F2] p-4 transition hover:border-[#C2863F] hover:bg-white">
+    <div className="flex min-w-0 gap-4 rounded-2xl border border-gray-100 bg-[#93c57287] p-4 transition hover:border-[#C2863F] hover:bg-white">
       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FFF49C]">
         <img
           src={icon}

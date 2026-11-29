@@ -349,7 +349,7 @@ const ProductDetail = () => {
               )}
             </div>
 
-            <div className="relative flex-1 overflow-hidden rounded-2xl border border-gray-100 bg-[#FBF8F2]">
+            <div className="relative flex-1 overflow-hidden rounded-2xl border border-gray-100 bg-[#93c57287]">
               <img
                 src={mainImg}
                 alt={product.name}
@@ -566,7 +566,7 @@ const ProductDetail = () => {
               <div className="grid gap-10 lg:grid-cols-[340px_1fr]">
                 {/* LEFT SUMMARY */}
 
-                <div className="rounded-3xl border border-gray-100 bg-[#FBF8F2] p-6">
+                <div className="rounded-3xl border border-gray-100 bg-[#93c57287] p-6">
                   <h3 className="text-2xl font-bold text-[#242414]">
                     Customer Ratings
                   </h3>

@@ -173,7 +173,7 @@ function CollectionDetail() {
         </main>
       ) : (
         <main>
-          <section className="relative overflow-hidden border-b bg-[#FBF8F2]">
+          <section className="relative overflow-hidden border-b bg-[#93c57287]">
             {collection.banner && <img src={collection.banner} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />}
             <div className="relative mx-auto max-w-7xl px-4 py-14 md:px-8">
               <p className="text-xs font-semibold uppercase tracking-wide text-[#C2863F]">{collection.type} collection</p>
@@ -227,7 +227,7 @@ function CollectionDetail() {
               <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
                 {visibleProducts.map((product) => (
                   <button key={product.id} onClick={() => navigate(productPath(product))} className="rounded-xl border bg-white p-3 text-left shadow-sm transition hover:border-[#C2863F] hover:shadow-md">
-                    <div className="flex h-40 items-center justify-center rounded-lg bg-[#FBF8F2]">
+                    <div className="flex h-40 items-center justify-center rounded-lg bg-[#93c57287]">
                       {product.imageUrl ? <img src={product.imageUrl} alt={product.name} className="h-full w-full object-contain p-3" /> : <span className="text-xs text-gray-400">No image</span>}
                     </div>
                     <ProductRating product={product} className="mt-3" />

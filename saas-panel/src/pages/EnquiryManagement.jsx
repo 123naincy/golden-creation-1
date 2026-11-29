@@ -63,7 +63,7 @@ function EnquiryManagement() {
       </div>
       <div className="overflow-x-auto rounded-xl bg-white shadow-sm">
         <table className="w-full min-w-[900px] text-sm">
-          <thead className="border-b bg-[#FBF8F2] text-left text-gray-500">
+          <thead className="border-b bg-[#93c57287] text-left text-gray-500">
             <tr>
               <th className="p-4">Received</th><th>Name</th><th>Email</th><th>Subject</th><th>Status</th><th>Action</th>
             </tr>
@@ -88,7 +88,7 @@ function EnquiryManagement() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-xl rounded-xl bg-white p-5 shadow-xl">
             <div className="flex items-center justify-between"><h2 className="text-lg font-semibold">{selected.subject}</h2><button onClick={() => setSelected(null)}>Close</button></div>
-            <p className="mt-4 whitespace-pre-wrap rounded-lg bg-[#FBF8F2] p-4 text-sm">{selected.message}</p>
+            <p className="mt-4 whitespace-pre-wrap rounded-lg bg-[#93c57287] p-4 text-sm">{selected.message}</p>
             <label className="mt-4 block text-sm">Status<select value={selected.status} onChange={(event) => setSelected({ ...selected, status: event.target.value })} className="mt-1 w-full rounded-lg border px-3 py-2">{statuses.map((item) => <option key={item}>{item}</option>)}</select></label>
             <label className="mt-4 block text-sm">Internal notes<textarea value={selected.admin_notes || ""} onChange={(event) => setSelected({ ...selected, admin_notes: event.target.value })} className="mt-1 h-28 w-full rounded-lg border p-3" /></label>
             <button onClick={save} className="mt-4 rounded-lg bg-[#A68B5B] px-4 py-2 text-white">Save enquiry</button>

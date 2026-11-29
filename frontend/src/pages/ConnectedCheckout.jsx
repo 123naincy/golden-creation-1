@@ -526,7 +526,7 @@ function ConnectedCheckout() {
               </span>
             </div>
             {savedAddresses.length > 0 && (
-              <div className="mb-6 rounded-xl border border-[#E8DDBF] bg-[#FBF8F2] p-4">
+              <div className="mb-6 rounded-xl border border-[#E8DDBF] bg-[#93c57287] p-4">
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <div>
                     <h3 className="text-sm font-semibold text-gray-900">Use a saved address</h3>
@@ -724,7 +724,7 @@ function ConnectedCheckout() {
               </div>
             </div>
 
-            <div className="mt-4 rounded-lg border border-gray-200 bg-[#FBF8F2] p-3">
+            <div className="mt-4 rounded-lg border border-gray-200 bg-[#93c57287] p-3">
               <label htmlFor="checkout-discount-coupon" className="text-xs font-medium uppercase tracking-wide text-gray-500">
                 Discount coupon
               </label>

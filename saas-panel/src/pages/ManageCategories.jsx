@@ -341,7 +341,7 @@ function ManageCategories() {
                           {category.image ? (
                             <img src={category.image} alt="" className="h-9 w-9 rounded border object-cover" />
                           ) : (
-                            <span className="flex h-9 w-9 items-center justify-center rounded border bg-[#FBF8F2] text-xs text-[#A68B5B]">
+                            <span className="flex h-9 w-9 items-center justify-center rounded border bg-[#93c57287] text-xs text-[#A68B5B]">
                               {String(category.name || "C").charAt(0)}
                             </span>
                           )}

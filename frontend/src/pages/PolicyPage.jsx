@@ -132,7 +132,7 @@ function PolicyPage({ type }) {
   const content = policyContent[type] || policyContent.shipping;
 
   return (
-    <div className="min-h-screen bg-[#FBF8F2]">
+    <div className="min-h-screen bg-[#93c57287]">
       <Navbar />
       <main className="mx-auto max-w-5xl px-4 py-10 md:px-8 md:py-14">
         <div className="rounded-3xl bg-white p-6 shadow-sm md:p-10">
@@ -148,7 +148,7 @@ function PolicyPage({ type }) {
 
           <div className="mt-8 space-y-6">
             {content.sections.map((section) => (
-              <section key={section.title} className="rounded-2xl border border-gray-100 bg-[#FBF8F2] p-5">
+              <section key={section.title} className="rounded-2xl border border-gray-100 bg-[#93c57287] p-5">
                 <h2 className="text-lg font-semibold text-[#242414]">{section.title}</h2>
                 <ul className="mt-3 space-y-2 text-sm leading-6 text-gray-600">
                   {section.items.map((item) => (

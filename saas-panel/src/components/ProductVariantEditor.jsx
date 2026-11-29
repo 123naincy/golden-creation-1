@@ -229,7 +229,7 @@ function ProductVariantEditor({
 
       {enabled && (
         <div className="mt-5 space-y-5">
-          <div className="rounded-xl border bg-[#FBF8F2] p-4">
+          <div className="rounded-xl border bg-[#93c57287] p-4">
             <div className="mb-3 flex items-center justify-between">
               <p className="text-sm font-semibold">Options</p>
               <button

@@ -639,7 +639,7 @@ function ConnectedProductDetail() {
                     {product.brandLogo ? (
                       <img src={product.brandLogo} alt={product.brandName || product.brand} className="h-7 w-7 object-contain" />
                     ) : (
-                      <span className="flex h-7 w-7 items-center justify-center rounded bg-[#FBF8F2]">
+                      <span className="flex h-7 w-7 items-center justify-center rounded bg-[#93c57287]">
                         {(product.brandName || product.brand).charAt(0)}
                       </span>
                     )}
@@ -661,7 +661,7 @@ function ConnectedProductDetail() {
                   <p className="mt-1 text-xs text-gray-500">Payment options are based on the cart total at checkout, not this product alone.</p>
                 </div>
                 {hasVariants && (
-                  <div className="mb-6 space-y-5 rounded-lg border border-gray-100 bg-[#FBF8F2] p-4">
+                  <div className="mb-6 space-y-5 rounded-lg border border-gray-100 bg-[#93c57287] p-4">
                     {(product.variantOptions || []).map((option) => (
                       <div key={option.id || option.name}>
                         <div className="mb-2 flex items-center justify-between">
@@ -707,7 +707,7 @@ function ConnectedProductDetail() {
                   </div>
                 )}
                 {!hasVariants && (
-                  <div className="mb-6 rounded-lg border border-gray-100 bg-[#FBF8F2] px-4 py-3 text-sm text-gray-700">
+                  <div className="mb-6 rounded-lg border border-gray-100 bg-[#93c57287] px-4 py-3 text-sm text-gray-700">
                     {currentStock > 0 ? `${currentStock} in stock` : "Out of stock"}
                   </div>
                 )}
@@ -835,7 +835,7 @@ function ConnectedProductDetail() {
                     <div className="max-w-3xl overflow-hidden rounded-lg border border-gray-100">
                       {specificationRows.map(([label, value]) => (
                         <div key={label} className="grid grid-cols-[160px_1fr] border-b border-gray-100 last:border-b-0">
-                          <div className="bg-[#FBF8F2] px-4 py-3 text-xs font-bold uppercase tracking-wide text-gray-500">
+                          <div className="bg-[#93c57287] px-4 py-3 text-xs font-bold uppercase tracking-wide text-gray-500">
                             {label}
                           </div>
                           <div className="px-4 py-3 text-sm text-gray-700">{value}</div>

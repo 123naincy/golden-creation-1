@@ -290,7 +290,7 @@ function CollectionForm() {
           </Section>
 
           <Section title="Banner">
-            <div className="rounded-xl border-2 border-dashed border-[#E4D2B1] bg-[#FBF8F2] p-4 text-center">
+            <div className="rounded-xl border-2 border-dashed border-[#E4D2B1] bg-[#93c57287] p-4 text-center">
               {form.banner ? <img src={form.banner} alt="" className="mx-auto h-36 w-full rounded-lg object-cover" /> : <div className="flex h-36 items-center justify-center text-sm text-gray-500">Drop or choose a collection banner</div>}
               <label className="mt-3 inline-flex cursor-pointer rounded-lg bg-white px-3 py-2 text-sm shadow-sm">
                 Choose Banner
@@ -357,7 +357,7 @@ function CollectionForm() {
 
         <aside className="space-y-5">
           <section className="overflow-hidden rounded-xl border bg-white shadow-sm">
-            {form.banner ? <img src={form.banner} alt="" className="h-32 w-full object-cover" /> : <div className="h-32 bg-[#FBF8F2]" />}
+            {form.banner ? <img src={form.banner} alt="" className="h-32 w-full object-cover" /> : <div className="h-32 bg-[#93c57287]" />}
             <div className="p-4">
               <p className="text-xs uppercase tracking-wide text-[#A68B5B]">{form.type} collection</p>
               <h2 className="mt-1 text-xl font-semibold">{form.name || "Collection Name"}</h2>

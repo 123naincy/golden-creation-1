@@ -293,7 +293,7 @@ function DiscountManagement() {
 
         <div className="mt-4 overflow-x-auto">
           <table className="min-w-[980px] w-full text-left">
-            <thead className="bg-[#FBF8F2] text-xs uppercase text-gray-500">
+            <thead className="bg-[#93c57287] text-xs uppercase text-gray-500">
               <tr>
                 <th className="p-3">Discount Name</th>
                 <th className="p-3">Coupon Code</th>
@@ -586,7 +586,7 @@ function DiscountEditor({ draft, setDraft, onClose, onSave, saving }) {
           </div>
 
           <div className="space-y-4">
-            <div className="rounded-xl border bg-[#FBF8F2] p-4">
+            <div className="rounded-xl border bg-[#93c57287] p-4">
               <h3 className="font-semibold">Live Validation Summary</h3>
               <ul className="mt-3 space-y-2 text-sm text-gray-600">
                 <li>Method: {draft.method}</li>
@@ -670,7 +670,7 @@ function Check({ label, checked, onChange }) {
 
 function SelectorBox({ title, search, setSearch, children }) {
   return (
-    <div className="rounded-lg border bg-[#FBF8F2] p-3">
+    <div className="rounded-lg border bg-[#93c57287] p-3">
       <div className="mb-2 flex items-center justify-between gap-2">
         <h4 className="font-medium">{title}</h4>
         {setSearch && (

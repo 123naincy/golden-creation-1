@@ -199,7 +199,7 @@ function ConnectedCart() {
               <PaymentEligibility items={cartItems.map((item) => ({ productId: item.productId || item.id, variantId: item.variantId || 0, quantity: item.quantity }))} />
             </div>
 
-            <div className="mb-4 rounded-lg border border-gray-200 bg-[#FBF8F2] p-3">
+            <div className="mb-4 rounded-lg border border-gray-200 bg-[#93c57287] p-3">
               <label className="text-xs font-medium uppercase tracking-wide text-gray-500">
                 Coupon code
               </label>

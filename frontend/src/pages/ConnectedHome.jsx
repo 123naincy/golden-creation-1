@@ -236,10 +236,10 @@ function ConnectedHome() {
   };
 
   return (
-    <div className="w-full overflow-x-hidden bg-[#FBF8F2]">
+    <div className="w-full overflow-x-hidden bg-[#93c57287]">
       <Navbar />
 
-      <section className="bg-[#93C572] px-4 py-6 md:px-8 md:py-10">
+      <section className="bg-[#93c57287] px-4 py-6 md:px-8 md:py-10">
         <div className="mx-auto grid max-w-7xl items-center gap-8 md:grid-cols-[1.05fr_0.95fr]">
           <div className="py-2 md:py-4">
             <img
@@ -497,7 +497,7 @@ function ConnectedHome() {
                 ))}
               </div>
             ) : (
-              <div className="rounded-2xl border border-dashed border-gray-200 bg-[#FBF8F2] p-8 text-center text-sm text-gray-500">
+              <div className="rounded-2xl border border-dashed border-gray-200 bg-[#93c57287] p-8 text-center text-sm text-gray-500">
                 {loading ? "Loading brands..." : brandMessage || "No brands available."}
               </div>
             )}
@@ -585,7 +585,7 @@ function ConnectedHome() {
         </div>
       </section>
 
-      <section className="bg-[#FBF8F2] px-4 py-10 md:px-8">
+      <section className="bg-[#93c57287] px-4 py-10 md:px-8">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 text-center md:grid-cols-4">
           <Feature icon={car} title="Fast Shipping" />
           <Feature icon={verify} title="Secure Payment" />
@@ -885,7 +885,7 @@ function ProductCard({ product, onClick }) {
 
 function ProductShowcaseSection({ eyebrow, title, products, loading, onBrowse, onProduct, tone = "soft" }) {
   return (
-    <section className={`${tone === "white" ? "bg-white" : "bg-[#FBF8F2]"} px-4 py-12 md:px-8`}>
+    <section className={`${tone === "white" ? "bg-white" : "bg-[#93c57287]"} px-4 py-12 md:px-8`}>
       <div className="mx-auto max-w-7xl">
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -977,7 +977,7 @@ function BrandCard({ brand, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="group min-w-[74vw] snap-start rounded-2xl border border-gray-100 bg-[#FBF8F2] p-4 text-left shadow-sm transition duration-200 hover:border-[#C2863F] hover:bg-white hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-[#C2863F]/25 sm:min-w-[260px] lg:min-w-[300px]"
+      className="group min-w-[74vw] snap-start rounded-2xl border border-gray-100 bg-[#93c57287] p-4 text-left shadow-sm transition duration-200 hover:border-[#C2863F] hover:bg-white hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-[#C2863F]/25 sm:min-w-[260px] lg:min-w-[300px]"
     >
       <div className="flex h-24 items-center justify-center rounded-xl bg-white px-4 text-center shadow-sm ring-1 ring-gray-100 transition duration-200 group-hover:brightness-105">
         {brand.logo ? (

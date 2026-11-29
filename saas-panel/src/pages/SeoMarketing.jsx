@@ -249,7 +249,7 @@ function SeoMarketing() {
             {settingFields.map(([key, label]) => (
               <Field key={key} label={label} value={settings[key] || ""} onChange={(value) => patchSetting(key, value)} />
             ))}
-            <label className="flex items-center gap-3 rounded border bg-[#FBF8F2] px-3 py-2 text-sm">
+            <label className="flex items-center gap-3 rounded border bg-[#93c57287] px-3 py-2 text-sm">
               <input
                 type="checkbox"
                 checked={["true", "1", "yes"].includes(String(settings.allow_ai_crawlers ?? "true").toLowerCase())}
@@ -266,7 +266,7 @@ function SeoMarketing() {
           <Stat label="Products missing image alt" value={audit?.productImagesMissingAlt ?? "-"} />
           <Stat label="Blogs missing meta" value={audit?.blogsMissingMeta ?? "-"} />
           <Stat label="Media assets missing alt" value={audit?.mediaMissingAlt ?? "-"} />
-          <div className="mt-4 rounded border bg-[#FBF8F2] p-3 text-xs text-gray-600">
+          <div className="mt-4 rounded border bg-[#93c57287] p-3 text-xs text-gray-600">
             <p>Google Merchant feed: {feedStatus?.feeds?.googleMerchant || `${publicBase}/feeds/google-merchant.xml`}</p>
             <p className="mt-1">Meta catalog feed: {feedStatus?.feeds?.metaCatalog || `${publicBase}/feeds/meta-catalog.csv`}</p>
             <p className="mt-1">Active feed products: {feedStatus?.counts?.activeProducts ?? "-"}</p>
@@ -327,7 +327,7 @@ function SeoMarketing() {
           {productSeo && (
             <div className="mt-4 space-y-3">
               <SeoFields value={productSeo} onChange={setProductSeo} />
-              <div className="rounded border bg-[#FBF8F2] p-3">
+              <div className="rounded border bg-[#93c57287] p-3">
                 <p className="text-sm font-semibold">Image alt text</p>
                 {(productSeo.images || []).map((image, index) => (
                   <div key={image.id || image.url || index} className="mt-2 grid gap-2 md:grid-cols-[70px_1fr] md:items-center">
@@ -436,7 +436,7 @@ function Textarea({ label, value, onChange, rows = 4, hint = "" }) {
 
 function Stat({ label, value }) {
   return (
-    <div className="mb-3 rounded border bg-[#FBF8F2] p-3">
+    <div className="mb-3 rounded border bg-[#93c57287] p-3">
       <p className="text-xs text-gray-500">{label}</p>
       <p className="mt-1 text-xl font-semibold">{value}</p>
     </div>
