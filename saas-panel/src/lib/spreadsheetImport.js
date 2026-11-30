@@ -292,6 +292,22 @@ export const PRODUCT_IMPORT_HEADERS = [
   "Reorder Level",
   "Status",
   "ID",
+  "Gallery Images",
+  "Gallery Image Alt Text",
+  "Gallery Image Title",
+  "Gallery Image Caption",
+  "Gallery Image Description",
+  "Gallery SEO Filename",
+  "SEO Title",
+  "Meta Description",
+  "Meta Keywords",
+  "Focus Keyword",
+  "SEO Description",
+  "SEO Slug",
+  "Canonical URL",
+  "Robots Directive",
+  "OG Image",
+  "Schema Override",
 ];
 
 export function groupedImportBatches(rows, maximumRows = 100) {

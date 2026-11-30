@@ -17,6 +17,7 @@ import AddNewBlog from "./pages/AddNewBlog";
 import AddEditProduct from "./pages/AddEditProduct";
 import Login from "./pages/Login";
 import CustomerManagement from "./pages/CustomerManagement";
+import FreePenRegistrations from "./pages/FreePenRegistrations";
 import InventoryManagement from "./pages/InventoryManagement";
 import PaymentIntegrations from "./pages/PaymentIntegrations";
 import ShippingManagement from "./pages/ShippingManagement";
@@ -204,6 +205,7 @@ function App() {
               <Route path="/users" element={guarded("users", <StaffManagement />)} />
               <Route path="/roles" element={guarded("roles", <Navigate to="/staff" replace />)} />
               <Route path="/customers" element={guarded("customers", <CustomerManagement />)} />
+              <Route path="/free-pen-registrations" element={guarded("customers", <FreePenRegistrations />)} />
               <Route path="/customers/:id" element={guarded("customers", <CustomerDetail />)} />
               <Route path="/categories" element={guarded("categories", <ManageCategories />)} />
               <Route path="/inventory" element={guarded("inventory", <InventoryManagement />)} />

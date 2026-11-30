@@ -44,6 +44,7 @@ function Sidebar({ admin }) {
         { name: "Newsletter Subscribers", icon: usersIcon, path: "/newsletter", permission: "newsletter" },
         { name: "Returns & Replacements", icon: ordersIcon, path: "/returns", permission: "returns" },
         { name: "Customers", icon: usersIcon, path: "/customers", permission: "customers" },
+        { name: "Free Pen Registrations", icon: usersIcon, path: "/free-pen-registrations", permission: "customers" },
         { name: "Shipping", icon: supplierIcon, path: "/shipping", permission: "shipping" },
         { name: "Payment Management", icon: reportIcon, path: "/payments", permission: "payments" },
         { name: "Discount Management", icon: reportIcon, path: "/discounts", permission: "discounts" },

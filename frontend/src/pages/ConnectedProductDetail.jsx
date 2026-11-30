@@ -30,6 +30,7 @@ import {
   SITE_BASE_URL,
 } from "../lib/api";
 import { ProductDetailSkeleton } from "../components/Skeleton";
+import FreePenPopup, { dismissFreePen, freePenDismissed } from "../components/FreePenPopup";
 
 function formatDimensionValue(dimensions) {
   if (!dimensions || typeof dimensions !== "object") return "";
@@ -86,7 +87,13 @@ function ConnectedProductDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { addToCart, currentUser, isInWishlist, toggleWishlist } = useAppStore();
+  const { addToCart, currentUser, isInWishlist, toggleWishlist, setCurrentUser } = useAppStore();
+  const [freePenOpen, setFreePenOpen] = useState(false);
+  useEffect(() => {
+    if (import.meta.env.VITE_FREE_PEN_CAMPAIGN_ENABLED !== "true" || currentUser || freePenDismissed()) return;
+    dismissFreePen();
+    setFreePenOpen(true);
+  }, [currentUser]);
   const [product, setProduct] = useState(null);
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [mainImage, setMainImage] = useState("");
@@ -469,6 +476,17 @@ function ConnectedProductDetail() {
 
   return (
     <div className="min-h-screen bg-white">
+      <FreePenPopup
+        open={freePenOpen && !currentUser}
+        onClose={() => {
+          dismissFreePen();
+          setFreePenOpen(false);
+        }}
+        onRegistered={(user) => {
+          if (user) setCurrentUser(user);
+          setFreePenOpen(false);
+        }}
+      />
       <Navbar />
       {productStructuredData && (
         <script

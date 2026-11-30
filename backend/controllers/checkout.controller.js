@@ -656,7 +656,8 @@ export async function getPaymentStatus(req, res) {
             (? > 0 AND user_id = ?)
             OR (
               ? = 0
-              AND (? = '' OR customer_email = ? OR customer_phone = ?)
+              AND ? <> ''
+              AND (customer_email = ? OR customer_phone = ?)
             )
           )
         LIMIT 1`,

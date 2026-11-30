@@ -815,6 +815,10 @@ export async function deleteAdminBundle(id) {
   );
 }
 
+export async function getFreePenRegistrations(query = "") {
+  return apiRequest(`/admin/free-pen-registrations${query ? `?${query}` : ""}`);
+}
+
 export async function getAdminCustomers() {
   return apiRequest(
     "/admin/customers"

@@ -8,6 +8,7 @@ import { uploadBufferToSpaces } from "../services/media-storage.service.js";
 import { copyRemoteImageToSpaces } from "../services/remote-media.service.js";
 import { replaceProductVariants } from "../services/variant.service.js";
 import { sendOrderConfirmationSms } from "../services/sms.service.js";
+import { assignSequentialOrderNumber, orderNumberPlaceholder } from "../services/commerce.service.js";
 import { ensureProductSlug } from "../services/seo.service.js";
 import {
   releaseEligibleCommissions,
@@ -201,10 +202,6 @@ function slugify(value) {
 
 function toMoney(value) {
   return Number(Number(value || 0).toFixed(2));
-}
-
-function createOrderNumber() {
-  return `LM-${Date.now().toString().slice(-8)}`;
 }
 
 function createBillNumber() {
@@ -576,6 +573,44 @@ async function importRemoteImage(imageUrl, productSlug, results, rowNumber) {
     results.errors.push(`Row ${rowNumber}: image import failed (${error.message})`);
     return url;
   }
+}
+
+async function mergeImportedProductImages(productId, images = []) {
+  const existing = await dbQuery(
+    "SELECT image_url, sort_order FROM product_images WHERE product_id = ?",
+    [productId]
+  );
+  const seen = new Set(existing.map((row) => row.image_url));
+  let nextOrder = existing.reduce((max, row) => Math.max(max, Number(row.sort_order) || 0), 0);
+
+  for (const image of images) {
+    if (!image.url || seen.has(image.url)) continue;
+    seen.add(image.url);
+    nextOrder += 1;
+    await dbQuery(
+      `INSERT INTO product_images
+        (product_id, image_url, alt_text, title_text, caption, description, seo_filename, sort_order)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        productId,
+        image.url,
+        image.altText || null,
+        image.titleText || image.altText || null,
+        image.caption || null,
+        image.description || null,
+        image.seoFilename || null,
+        image.sortOrder || nextOrder,
+      ]
+    );
+  }
+}
+
+function splitImageList(value) {
+  return cleanString(value).split(/\s+\|\s+/).map((item) => item.trim()).filter(Boolean);
+}
+
+function acceptableImageReference(url) {
+  return /^https?:\/\//i.test(url) || url.startsWith("/");
 }
 
 async function syncProductImages(productId, images = []) {
@@ -1298,7 +1333,14 @@ export async function importAdminProducts(req, res) {
       const productWeightUnit = importValue(firstRow, ["Variant Weight Unit", "weight_unit", "Weight Unit"], productWeight ? "g" : "");
       const productBarcode = importValue(firstRow, ["Variant Barcode", "barcode", "Barcode"]);
       const productSpecifications = buildImportSpecifications(firstRow, category?.path || []);
-      const hasImageData = hasImportValueInRows(group.rows, ["Image Src", "image", "Image", "Variant Image"]);
+      const hasImageData = hasImportValueInRows(group.rows, [
+        "Image Src",
+        "image",
+        "Image",
+        "Variant Image",
+        "Gallery Images",
+        "gallery_images",
+      ]);
       const hasDescriptionData = hasImportValue(firstRow, ["Body (HTML)", "description", "Description"]);
       const hasWeightData = hasImportValue(firstRow, ["Variant Grams", "weight", "Weight"]);
       const hasWeightUnitData = hasImportValue(firstRow, ["Variant Weight Unit", "weight_unit", "Weight Unit"]);
@@ -1358,24 +1400,54 @@ export async function importAdminProducts(req, res) {
       }
 
       for (const { row, rowNumber } of group.rows) {
-        const imageSrc = importValue(row, ["Image Src", "image", "Image"]);
+        const imageParts = splitImageList(importValue(row, ["Image Src", "image", "Image"]));
+        const galleryUrls = splitImageList(importValue(row, ["Gallery Images", "gallery_images"]));
+        const galleryAlts = splitImageList(importValue(row, ["Gallery Image Alt Text", "gallery_image_alt_text"]));
+        const galleryTitles = splitImageList(importValue(row, ["Gallery Image Title", "gallery_image_title"]));
+        const galleryCaptions = splitImageList(importValue(row, ["Gallery Image Caption", "gallery_image_caption"]));
+        const galleryDescriptions = splitImageList(importValue(row, ["Gallery Image Description", "gallery_image_description"]));
+        const galleryFilenames = splitImageList(importValue(row, ["Gallery SEO Filename", "gallery_seo_filename"]));
         const variantImage = importValue(row, ["Variant Image"]);
-        const resolvedImage = await importRemoteImage(
-          variantImage || imageSrc,
-          slugify(handle || resolvedName),
-          results,
-          rowNumber
-        );
-
-        if (resolvedImage) {
+        const queueImage = async (rawUrl, metadata, position) => {
+          const url = cleanString(rawUrl);
+          if (!url) return "";
+          if (!acceptableImageReference(url)) {
+            results.errors.push({ row: rowNumber, message: `Unsupported image URL: ${url}` });
+            return "";
+          }
+          const resolvedImage = await importRemoteImage(url, slugify(handle || resolvedName), results, rowNumber);
+          if (!resolvedImage) return "";
           imageSources.push({
             url: resolvedImage,
-            altText: importValue(row, ["Image Alt Text", "image_alt_text", "alt_text"]) || resolvedName,
-            titleText: importValue(row, ["Image Title", "image_title", "title_text"]) || "",
-            caption: importValue(row, ["Image Caption", "image_caption"]) || "",
-            description: importValue(row, ["Image Description", "image_description"]) || "",
-            sortOrder: importNumber(row, ["Image Position", "image_position"], imageSources.length + 1) || imageSources.length + 1,
+            altText: metadata.altText || resolvedName,
+            titleText: metadata.titleText || "",
+            caption: metadata.caption || "",
+            description: metadata.description || "",
+            seoFilename: metadata.seoFilename || "",
+            sortOrder: position,
           });
+          return resolvedImage;
+        };
+        let resolvedImage = "";
+        for (const [index, url] of imageParts.entries()) {
+          const saved = await queueImage(url, {
+            altText: importValue(row, ["Image Alt Text", "image_alt_text", "alt_text"]) || resolvedName,
+          }, importNumber(row, ["Image Position", "image_position"], imageSources.length + 1) || index + 1);
+          if (!resolvedImage) resolvedImage = saved;
+        }
+        for (const [index, url] of galleryUrls.entries()) {
+          await queueImage(url, {
+            altText: galleryAlts[index] || resolvedName,
+            titleText: galleryTitles[index] || "",
+            caption: galleryCaptions[index] || "",
+            description: galleryDescriptions[index] || "",
+            seoFilename: galleryFilenames[index] || "",
+          }, imageSources.length + 1);
+        }
+        if (variantImage && acceptableImageReference(variantImage)) {
+          resolvedImage = await importRemoteImage(variantImage, slugify(handle || resolvedName), results, rowNumber) || resolvedImage;
+        } else if (variantImage) {
+          results.errors.push({ row: rowNumber, message: `Unsupported image URL: ${variantImage}` });
         }
 
         const variantSku =
@@ -1438,7 +1510,7 @@ export async function importAdminProducts(req, res) {
           ...(hasSpecificationData ? { specifications: productSpecifications ? JSON.stringify(productSpecifications) : null } : {}),
         };
         if (hasDescriptionData) updateFields.description = description || null;
-        if (hasImageData) updateFields.image = image || null;
+        if (hasImageData && image) updateFields.image = image;
         productChanged = await updateProductChangedFields(productId, updateFields);
         if (productChanged) {
           results.updated += 1;
@@ -1477,8 +1549,32 @@ export async function importAdminProducts(req, res) {
         results.created += 1;
       }
 
-      if (productId && hasImageData) {
-        await syncProductImages(productId, imageSources);
+      if (productId && imageSources.length) {
+        await mergeImportedProductImages(productId, imageSources);
+      }
+
+      if (productId) {
+        const seoFields = {
+          meta_title: importValue(firstRow, ["SEO Title", "meta_title"]),
+          meta_description: importValue(firstRow, ["Meta Description", "meta_description"]),
+          search_keywords: importValue(firstRow, ["Meta Keywords", "search_keywords"]),
+          focus_keyword: importValue(firstRow, ["Focus Keyword", "focus_keyword"]),
+          seo_description: importValue(firstRow, ["SEO Description", "seo_description"]),
+          canonical_url: importValue(firstRow, ["Canonical URL", "canonical_url"]),
+          robots_directive: importValue(firstRow, ["Robots Directive", "robots_directive"]),
+          og_image: importValue(firstRow, ["OG Image", "og_image"]),
+          schema_override_json: importValue(firstRow, ["Schema Override", "schema_override_json"]),
+        };
+        const seoSlug = importValue(firstRow, ["SEO Slug", "slug"]);
+        const seoUpdates = Object.fromEntries(Object.entries(seoFields).filter(([, value]) => value));
+        if (seoSlug) seoUpdates.slug = seoSlug;
+        if (Object.keys(seoUpdates).length) {
+          try {
+            await updateProductChangedFields(productId, seoUpdates);
+          } catch (error) {
+            results.errors.push({ row: firstRowNumber, message: error.message || "SEO fields were not saved" });
+          }
+        }
       }
 
       let physicalStockChanged = false;
@@ -2030,7 +2126,7 @@ export async function createAdminOrder(req, res) {
   const phone = cleanString(customer.phone) || null;
 
   try {
-    const orderNumber = createOrderNumber();
+    const placeholder = orderNumberPlaceholder();
     const orderResult = await dbQuery(
       `
         INSERT INTO orders (
@@ -2041,7 +2137,7 @@ export async function createAdminOrder(req, res) {
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `,
       [
-        orderNumber,
+        placeholder,
         Number(customer.userId) || null,
         customerName,
         email,
@@ -2058,6 +2154,7 @@ export async function createAdminOrder(req, res) {
         status,
       ]
     );
+    const orderNumber = await assignSequentialOrderNumber(dbQuery, orderResult.insertId);
 
     await Promise.all(
       normalizedItems.map((item) =>

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import db from "../config/db.js";
-import { createOrderNumber, deductQuoteStock, insertQuotedOrder } from "../services/commerce.service.js";
+import { assignSequentialOrderNumber, orderNumberPlaceholder, sequentialOrderNumber, deductQuoteStock, insertQuotedOrder } from "../services/commerce.service.js";
 import { paymentAmountConsistent, razorpayAmountPaise } from "../services/checkout-totals.js";
 import { planOrderCancellation, runCancellationTransaction } from "../services/order-cancellation.js";
 
@@ -44,12 +44,12 @@ function quote() {
   };
 }
 
-test("checkout order numbers are generated and fit varchar(40)", () => {
-  for (let index = 0; index < 20; index += 1) {
-    const orderNumber = createOrderNumber();
-    assert.match(orderNumber, /^GC-\d{11}$/);
-    assert.ok(orderNumber.length <= 40);
-  }
+test("checkout order numbers are the saved order id", () => {
+  assert.equal(sequentialOrderNumber(1), "1");
+  assert.equal(sequentialOrderNumber(42), "42");
+  assert.match(orderNumberPlaceholder(), /^ALLOC-[0-9a-f]{32}$/);
+  assert.ok(orderNumberPlaceholder().length <= 40);
+  assert.throws(() => sequentialOrderNumber(0));
 });
 
 test("order items use the new order id and the catalog product name", async () => {
@@ -70,7 +70,8 @@ test("order items use the new order id and the catalog product name", async () =
     codDue: 0,
   });
   assert.equal(created.orderId, 42);
-  assert.match(created.orderNumber, /^GC-/);
+  assert.equal(created.orderNumber, "42");
+  assert.match(calls[0].values[0], /^ALLOC-/);
   const item = calls.find((call) => call.sql.includes("INSERT INTO order_items"));
   assert.equal(item.values[0], 42);
   assert.equal(item.values[9], "Fountain Pen");

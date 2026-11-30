@@ -12,6 +12,7 @@ import { refreshLowStockNotifications } from "./expansion.controller.js";
 import { sendOrderConfirmationSms } from "../services/sms.service.js";
 import { createCodOrder } from "./checkout.controller.js";
 import { includedTaxTotal } from "../services/invoice-tax-display.js";
+import { assignSequentialOrderNumber, orderNumberPlaceholder } from "../services/commerce.service.js";
 
 function dbQuery(sql, values = []) {
   return new Promise((resolve, reject) => {
@@ -41,10 +42,6 @@ function parseJsonArray(value) {
   } catch {
     return [];
   }
-}
-
-function createOrderNumber() {
-  return `LM-${Date.now().toString().slice(-8)}`;
 }
 
 function queueOrderConfirmationSms({ phone, customerName, orderNumber, totalAmount }) {
@@ -216,7 +213,7 @@ async function createOrderLegacy(req, res) {
     "Guest Customer";
 
   try {
-    const orderNumber = createOrderNumber();
+    const placeholder = orderNumberPlaceholder();
     const orderResult = await dbQuery(
       `
         INSERT INTO orders (
@@ -242,7 +239,7 @@ async function createOrderLegacy(req, res) {
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `,
       [
-        orderNumber,
+        placeholder,
         Number(req.body?.userId || customer.userId) || null,
         customerName,
         cleanString(customer.email) || null,
@@ -264,6 +261,7 @@ async function createOrderLegacy(req, res) {
     );
 
     const orderId = orderResult.insertId;
+    const orderNumber = await assignSequentialOrderNumber(dbQuery, orderId);
 
     await Promise.all(
       validItems.map((item) =>
@@ -445,11 +443,8 @@ export async function downloadOrderInvoice(req, res) {
             (? > 0 AND o.user_id = ?)
             OR (
               ? = 0
-              AND (
-                ? = ''
-                OR o.customer_email = ?
-                OR o.customer_phone = ?
-              )
+              AND ? <> ''
+              AND (o.customer_email = ? OR o.customer_phone = ?)
             )
           )
         ORDER BY oi.id

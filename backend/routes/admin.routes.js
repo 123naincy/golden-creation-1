@@ -1,4 +1,5 @@
 import express from "express";
+import { listFreePenRegistrations } from "../controllers/free-pen.controller.js";
 import jwt from "jsonwebtoken";
 import db from "../config/db.js";
 import { attachAdminAudit } from "../middleware/admin-audit.middleware.js";
@@ -461,6 +462,8 @@ function requiredPermissions(path) {
   if (path.startsWith("/exports/orders")) return "orders";
   if (path.startsWith("/exports/bills")) return "billing";
   if (path.startsWith("/exports/customers")) return "customers";
+  if (path.startsWith("/exports/free-pen-registrations")) return "customers";
+  if (path.startsWith("/free-pen-registrations")) return "customers";
   if (path.startsWith("/exports/suppliers")) return "suppliers";
   if (path.startsWith("/exports/subscribers")) return "newsletter";
   if (path.startsWith("/exports/blogs")) return "blog";
@@ -775,6 +778,11 @@ router.get(
   "/activity",
   requireSuperAdmin,
   getAdminActivity
+);
+
+router.get(
+  "/free-pen-registrations",
+  listFreePenRegistrations
 );
 
 router.get(

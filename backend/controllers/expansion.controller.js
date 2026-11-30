@@ -531,6 +531,50 @@ const PRODUCT_IMPORT_EXPORT_COLUMNS = [
   ["ID", "id", 14],
 ];
 
+const WEBSITE_PRODUCT_SEO_EXPORT_COLUMNS = [
+  ["SEO Title", "seo_title", 36],
+  ["Meta Description", "meta_description", 42],
+  ["Meta Keywords", "meta_keywords", 32],
+  ["Focus Keyword", "focus_keyword", 24],
+  ["SEO Description", "seo_description", 46],
+  ["SEO Slug", "seo_slug", 28],
+  ["Canonical URL", "canonical_url", 42],
+  ["Robots Directive", "robots_directive", 18],
+  ["OG Image", "og_image", 42],
+  ["Schema Override", "schema_override", 36],
+];
+
+const WEBSITE_PRODUCT_GALLERY_EXPORT_COLUMNS = [
+  ["Gallery Images", "gallery_images", 48],
+  ["Gallery Image Alt Text", "gallery_image_alt_text", 36],
+  ["Gallery Image Title", "gallery_image_title", 28],
+  ["Gallery Image Caption", "gallery_image_caption", 28],
+  ["Gallery Image Description", "gallery_image_description", 36],
+  ["Gallery SEO Filename", "gallery_seo_filename", 28],
+];
+
+const IMAGE_LIST_DELIMITER = " | ";
+
+function joinGalleryField(images, key) {
+  return images.map((image) => image?.[key] || "").join(IMAGE_LIST_DELIMITER);
+}
+
+function websiteProductSeoFields(product = {}) {
+  const schema = product.schema_override_json;
+  return {
+    seo_title: product.meta_title ?? "",
+    meta_description: product.meta_description ?? "",
+    meta_keywords: product.search_keywords ?? "",
+    focus_keyword: product.focus_keyword ?? "",
+    seo_description: product.seo_description ?? "",
+    seo_slug: product.slug ?? "",
+    canonical_url: product.canonical_url ?? "",
+    robots_directive: product.robots_directive ?? "",
+    og_image: product.og_image ?? "",
+    schema_override: schema == null ? "" : typeof schema === "string" ? schema : JSON.stringify(schema),
+  };
+}
+
 function dimensionValue(dimensions, key) {
   const parsed = parseJson(dimensions, {});
   if (!parsed || typeof parsed !== "object") return "";
@@ -583,11 +627,15 @@ async function productImages(productIds) {
         id,
         product_id,
         image_url,
-        COALESCE(NULLIF(sort_order, 0), id) AS position,
-        alt_text
+        alt_text,
+        title_text,
+        caption,
+        description,
+        seo_filename,
+        COALESCE(NULLIF(sort_order, 0), id) AS position
       FROM product_images
       WHERE product_id IN (?)
-      ORDER BY product_id, id
+      ORDER BY product_id, sort_order, id
     `,
     [productIds]
   );
@@ -645,7 +693,11 @@ function variantOptions(row) {
     .slice(0, 3);
 }
 
-async function websiteProductExportRows(products) {
+export function mapWebsiteProductSeo(product) {
+  return websiteProductSeoFields(product);
+}
+
+export async function websiteProductExportRows(products) {
   const ids = products.map((product) => number(product.id)).filter(Boolean);
   const [tagsByProduct, imagesByProduct, variantsByProduct] = await Promise.all([
     productTags(ids),
@@ -680,10 +732,28 @@ async function websiteProductExportRows(products) {
       options_text: "",
     }];
 
+    const orderedImages = [...images].sort((left, right) => Number(left.position) - Number(right.position) || Number(left.id) - Number(right.id));
+    const primaryImage = orderedImages[0] || {};
+    const galleryImages = orderedImages.slice(1);
+
     exportVariants.forEach((variant, index) => {
       const optionValues = variantOptions(variant);
-      const imageRow = images[index] || images[0] || {};
       const dimensions = variant.dimensions || product.dimensions;
+      const galleryFields = index === 0 ? {
+        gallery_images: joinGalleryField(galleryImages, "image_url"),
+        gallery_image_alt_text: joinGalleryField(galleryImages, "alt_text"),
+        gallery_image_title: joinGalleryField(galleryImages, "title_text"),
+        gallery_image_caption: joinGalleryField(galleryImages, "caption"),
+        gallery_image_description: joinGalleryField(galleryImages, "description"),
+        gallery_seo_filename: joinGalleryField(galleryImages, "seo_filename"),
+      } : {
+        gallery_images: "",
+        gallery_image_alt_text: "",
+        gallery_image_title: "",
+        gallery_image_caption: "",
+        gallery_image_description: "",
+        gallery_seo_filename: "",
+      };
       rows.push({
         handle: product.sku || product.slug || product.id,
         title: product.name,
@@ -707,18 +777,20 @@ async function websiteProductExportRows(products) {
         variant_price: number(variant.price ?? product.price),
         variant_compare_at_price: variant.compare_price || "",
         variant_barcode: variant.barcode || product.barcode || "",
-        image_src: imageRow.image_url || product.image || "",
-        image_position: imageRow.position || index + 1,
-        image_alt_text: imageRow.alt_text || product.name || "",
+        image_src: index === 0 ? (primaryImage.image_url || product.image || "") : "",
+        image_position: index === 0 ? (primaryImage.position || 1) : "",
+        image_alt_text: index === 0 ? (primaryImage.alt_text || "") : "",
         height: dimensionValue(dimensions, "height"),
         length: dimensionValue(dimensions, "length"),
         width: dimensionValue(dimensions, "width"),
-        variant_image: variant.image || imageRow.image_url || product.image || "",
+        variant_image: variant.image || "",
         variant_weight_unit: variant.weight_unit || product.weight_unit || "",
         cost_per_item: variant.cost_price || "",
         reorder_level: number(product.reorder_level || 0),
         status: product.status || "Active",
         id: product.id,
+        ...websiteProductSeoFields(product),
+        ...galleryFields,
       });
     });
   }
@@ -1735,7 +1807,7 @@ export async function exportAdminXlsx(req, res) {
       const rows = await allCatalogRows(catalog, req.query);
       if (catalog === "website") {
         const exportRows = await websiteProductExportRows(rows);
-        return sendWorkbook(res, `${type}.xlsx`, "Products", PRODUCT_IMPORT_EXPORT_COLUMNS, exportRows);
+        return sendWorkbook(res, `${type}.xlsx`, "Products", [...PRODUCT_IMPORT_EXPORT_COLUMNS, ...WEBSITE_PRODUCT_SEO_EXPORT_COLUMNS, ...WEBSITE_PRODUCT_GALLERY_EXPORT_COLUMNS], exportRows);
       }
       if (catalog === "store") {
         return sendWorkbook(res, `${type}.xlsx`, "Products", SHOP_EXPORT_COLUMNS, rows);
@@ -1746,11 +1818,15 @@ export async function exportAdminXlsx(req, res) {
       orders: ["orders", "Orders", [["Order", "order_number"], ["Customer", "customer_name"], ["Email", "customer_email"], ["Phone", "customer_phone"], ["Amount", "total_amount"], ["Status", "order_status"], ["Tracking URL", "tracking_url", 36], ["Created", "created_at"]]],
       bills: ["manual_bills", "Bills", [["Bill", "bill_number"], ["Customer", "customer_name"], ["Email", "customer_email"], ["Amount", "total_amount"], ["Status", "status"], ["Created", "created_at"]]],
       customers: ["users", "Customers", [["ID", "id"], ["Name", "name"], ["Email", "email"], ["Phone", "phone"], ["Verified", "is_verified"], ["Created", "created_at"]]],
+      "free-pen-registrations": ["free_pen_registrations", "Free Pen", [["Registration", "id"], ["Customer", "user_id"], ["Name", "full_name"], ["Email", "email_normalized"], ["Mobile", "phone_e164"], ["Email Verified", "email_verified"], ["Mobile Verified", "phone_verified"], ["Source", "source"], ["Reward", "reward_status"], ["Registered", "created_at"]]],
       subscribers: ["newsletter_subscribers", "Subscribers", [["Email", "email", 34], ["Source", "source"], ["Status", "status"], ["Subscribed", "subscribed_at"], ["Unsubscribed", "unsubscribed_at"]]],
       suppliers: ["suppliers", "Suppliers", [["Name", "name"], ["Company", "company"], ["Email", "email"], ["Phone", "phone"], ["Status", "status"]]],
       blogs: ["blog_posts", "Blogs", [["Title", "title", 40], ["Slug", "slug"], ["Category", "category"], ["Status", "status"], ["Published", "published_at"]]],
       brands: ["brands", "Brands", [["Name", "name", 30], ["Slug", "slug"], ["Status", "status"], ["Featured", "featured"], ["Website", "website_url", 36]]],
     };
+    if (type === "free-pen-registrations" && String(process.env.FREE_PEN_CAMPAIGN_ENABLED || "").toLowerCase() !== "true") {
+      return res.status(404).json({ message: "Not found" });
+    }
     const config = maps[type];
     if (!config) return res.status(404).json({ message: "Export type not found" });
     const [table, sheet, columns] = config;
