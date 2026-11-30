@@ -1101,6 +1101,9 @@ export async function createAdminCategory(req, res) {
       },
     });
   } catch (error) {
+    if (error?.code === "ER_DUP_ENTRY") {
+      return res.status(409).json({ message: "A category with this name already exists" });
+    }
     moduleResponse(res, error, "Failed to create category");
   }
 }
@@ -1166,6 +1169,18 @@ export async function deleteAdminCategory(req, res) {
 
     if (!category) {
       return res.status(404).json({ message: "Category was not found" });
+    }
+
+    const childRows = await dbQuery("SELECT COUNT(*) AS total FROM categories WHERE parent_id = ?", [id]);
+    const productRows = await dbQuery("SELECT COUNT(*) AS total FROM products WHERE category_id = ?", [id]);
+    const childCount = Number(childRows[0]?.total || 0);
+    const productCount = Number(productRows[0]?.total || 0);
+    if (childCount || productCount) {
+      return res.status(409).json({
+        message: "This category cannot be deleted while subcategories or products still use it",
+        childCount,
+        productCount,
+      });
     }
 
     await dbQuery("UPDATE categories SET parent_id = ? WHERE parent_id = ?", [category.parent_id || null, id]);

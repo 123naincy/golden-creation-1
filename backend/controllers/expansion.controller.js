@@ -842,6 +842,33 @@ export async function getLookups(req, res) {
       };
       const config = map[type];
       if (!config) return res.status(404).json({ message: "Lookup type not found" });
+      if (type === "categories") {
+        rows = await dbQuery(
+          `
+            SELECT c.id, c.name AS label, c.slug, c.parent_id,
+                   CASE WHEN pc.name IS NULL THEN '' ELSE pc.name END AS subtitle
+            FROM categories c
+            LEFT JOIN categories pc ON pc.id = c.parent_id
+            WHERE COALESCE(c.status, 'Active') = 'Active'
+              AND (c.name LIKE ? OR pc.name LIKE ?)
+            ORDER BY COALESCE(pc.name, c.name), c.parent_id IS NOT NULL, c.name
+            LIMIT ? OFFSET ?
+          `,
+          [like, like, limit, offset]
+        );
+        const countRows = await dbQuery(
+          `
+            SELECT COUNT(*) AS total
+            FROM categories c
+            LEFT JOIN categories pc ON pc.id = c.parent_id
+            WHERE COALESCE(c.status, 'Active') = 'Active'
+              AND (c.name LIKE ? OR pc.name LIKE ?)
+          `,
+          [like, like]
+        );
+        total = number(countRows[0]?.total);
+        return res.json({ results: rows, pagination: { page, limit, total } });
+      }
       const [table, label, where, searchColumn, extraColumns] = config;
       rows = await dbQuery(
         `SELECT id, ${label} AS label${extraColumns ? `, ${extraColumns}` : ""} FROM ${table} WHERE ${where} AND (${searchColumn} LIKE ?) ORDER BY label LIMIT ? OFFSET ?`,

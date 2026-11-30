@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { buildMenuTree, menuParentCreatesCycle } from "../services/menu.service.js";
+
+test("menu tree nests children and sorts siblings", () => {
+  const tree = buildMenuTree([
+    { id: 2, title: "Zebra", parent_id: null, sort_order: 2, mega_menu: 0 },
+    { id: 1, title: "Alpha", parent_id: null, sort_order: 1, mega_menu: 0 },
+    { id: 3, title: "Child", parent_id: 1, sort_order: 1, mega_menu: 0 },
+  ]);
+
+  assert.deepEqual(tree.map((item) => item.title), ["Alpha", "Zebra"]);
+  assert.equal(tree[0].children[0].title, "Child");
+  assert.equal(tree[0].children[0].children.length, 0);
+});
+
+test("menu parent cycle is rejected and a valid parent is allowed", () => {
+  const rows = [
+    { id: 1, parent_id: null },
+    { id: 2, parent_id: 1 },
+    { id: 3, parent_id: 2 },
+  ];
+
+  assert.equal(menuParentCreatesCycle(rows, 1, 3), true);
+  assert.equal(menuParentCreatesCycle(rows, 3, 1), false);
+  assert.equal(menuParentCreatesCycle(rows, 2, 2), true);
+});

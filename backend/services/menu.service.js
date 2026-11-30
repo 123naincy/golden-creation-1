@@ -81,6 +81,18 @@ export async function resolveMenuUrl(payload) {
   return payload.url;
 }
 
+export function menuParentCreatesCycle(rows = [], menuId, parentId) {
+  const parents = new Map(rows.map((row) => [Number(row.id), row.parent_id == null ? null : Number(row.parent_id)]));
+  let current = Number(parentId) || null;
+  const seen = new Set();
+  while (current) {
+    if (current === Number(menuId) || seen.has(current)) return true;
+    seen.add(current);
+    current = parents.get(current) || null;
+  }
+  return false;
+}
+
 export function buildMenuTree(rows = []) {
   const byId = new Map();
   const roots = [];

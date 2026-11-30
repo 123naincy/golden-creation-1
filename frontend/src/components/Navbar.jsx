@@ -21,11 +21,7 @@ import {
 } from "../lib/api";
 import { brandMenuChildren } from "../lib/brandCatalog";
 
-const fallbackMenuItems = [
-  { id: "art", title: "Art & Craft", url: "/writing-essentials?q=Art%20%26%20Craft", children: [] },
-  { id: "computer", title: "Computer & Electronics Accessories", url: "/writing-essentials?category=479", children: [] },
-  { id: "office", title: "Office Stationery", url: "/collections/office-essentials", children: [] },
-  { id: "school", title: "School Stationery", url: "/writing-essentials?q=School%20Stationery", children: [] },
+const staticNavItems = [
   { id: "all", title: "All Products", url: "/writing-essentials", children: [] },
   { id: "bundles", title: "Shop Bundles", url: "/bundles", children: [] },
   { id: "corporate", title: "Corporate Orders", url: "/corporate-orders", children: [] },
@@ -72,7 +68,8 @@ function hydrateBrandMenus(items, brands) {
 const Navbar = () => {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const [menuItems, setMenuItems] = useState(fallbackMenuItems);
+  const [menuItems, setMenuItems] = useState([]);
+  const [menuState, setMenuState] = useState("loading");
   const [activeMenuId, setActiveMenuId] = useState(null);
   const [searchResults, setSearchResults] = useState([]);
   const [searchLoading, setSearchLoading] =
@@ -127,31 +124,31 @@ const Navbar = () => {
     let ignore = false;
 
     Promise.all([
-      getNavbarMenu().catch(() => []),
+      getNavbarMenu(),
       getBrands({ sort: "name" })
         .then((brands) => ({ ok: true, brands }))
         .catch(() => ({ ok: false, brands: [] })),
     ])
       .then(([items, brandResult]) => {
-        if (!ignore) {
-          const filteredItems = removeBrandPenMenuItems(items);
-          const sourceItems = filteredItems.length ? filteredItems : fallbackMenuItems;
-          const brandChildren = brandResult.ok
-            ? null
-            : [{ id: "brand-error", title: "Brands could not be loaded", url: "/brands", children: [] }];
-          setMenuItems(
-            brandResult.ok
-              ? hydrateBrandMenus(sourceItems, brandResult.brands)
-              : sourceItems.map((item) => ({
-                  ...item,
-                  children: isBrandMenuItem(item) ? brandChildren : item.children || [],
-                }))
-          );
-        }
+        if (ignore) return;
+        const sourceItems = removeBrandPenMenuItems(items);
+        const brandChildren = brandResult.ok
+          ? null
+          : [{ id: "brand-error", title: "Brands could not be loaded", url: "/brands", children: [] }];
+        setMenuItems(
+          brandResult.ok
+            ? hydrateBrandMenus(sourceItems, brandResult.brands)
+            : sourceItems.map((item) => ({
+                ...item,
+                children: isBrandMenuItem(item) ? brandChildren : item.children || [],
+              }))
+        );
+        setMenuState(sourceItems.length ? "ready" : "empty");
       })
       .catch(() => {
         if (!ignore) {
-          setMenuItems(fallbackMenuItems);
+          setMenuItems(staticNavItems);
+          setMenuState("error");
         }
       });
 
@@ -465,6 +462,9 @@ const Navbar = () => {
 
         {open && (
           <div className="mx-auto mt-3 flex max-w-7xl flex-col gap-2 rounded-2xl border border-gray-100 bg-[#93c57287] p-3 md:hidden">
+            {menuState === "loading" && <p className="px-3 py-2 text-sm">Loading menu…</p>}
+            {menuState === "empty" && <p className="px-3 py-2 text-sm">No menu items are published.</p>}
+            {menuState === "error" && <p className="px-3 py-2 text-sm">Menu could not be loaded.</p>}
             {menuItems.map((item) => (
               <MobileMenuItem
                 key={item.id}
@@ -498,7 +498,16 @@ const Navbar = () => {
       {/* SECONDARY MENU */}
 
       <div className="relative z-[1001] hidden border-t border-[#d39a4a] bg-[#1B332F] px-2 shadow-sm md:block lg:px-4">
-        <div className="grid w-full grid-cols-5 items-center gap-1 overflow-visible px-1 py-2 xl:grid-cols-10 xl:gap-1.5">
+        <div className="flex w-full flex-nowrap items-center gap-1 overflow-x-auto px-1 py-2">
+          {menuState === "loading" && (
+            <p className="px-3 py-2 text-sm text-[#F6E7C1]">Loading menu…</p>
+          )}
+          {menuState === "empty" && (
+            <p className="px-3 py-2 text-sm text-[#F6E7C1]">No menu items are published.</p>
+          )}
+          {menuState === "error" && (
+            <p className="px-3 py-2 text-sm text-[#F6E7C1]">Menu could not be loaded.</p>
+          )}
           {menuItems.map((item) => (
             <DesktopMenuItem
               key={item.id}
@@ -528,7 +537,7 @@ function DesktopMenuItem({
 
   return (
     <div
-      className="relative min-w-0"
+      className="relative max-w-[11rem] shrink-0"
       onMouseEnter={() => hasChildren && onActivate(item.id)}
       onMouseLeave={() => hasChildren && onActivate(null)}
     >
@@ -555,7 +564,7 @@ function DesktopMenuItem({
                 className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium hover:bg-[#93c57287]"
               >
                 {child.icon && <img src={child.icon} alt="" className="h-5 w-5 rounded object-contain" />}
-                <span>{child.title}</span>
+                <span className="min-w-0 truncate">{child.title}</span>
               </button>
             ))}
           </div>
